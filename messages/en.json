@@ -1,0 +1,190 @@
+{
+  "metadata": {
+    "title": "Η Ροή των Ειδήσεων",
+    "titleTemplate": "%s | Η Ροή των Ειδήσεων",
+    "description": "Η Ροή των Ειδήσεων (The Flow of News) — independent reporting, articles and analysis."
+  },
+  "common": {
+    "homeAria": "Η Ροή των Ειδήσεων — Home",
+    "skipToContent": "Skip to content",
+    "backHome": "Back to home",
+    "all": "All",
+    "viewAll": "View all"
+  },
+  "header": {
+    "tagline": "Independent news that matters",
+    "searchAria": "Search",
+    "toggleTheme": "Toggle light/dark theme",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainMenu": "Main menu",
+    "categoriesNav": "Categories",
+    "language": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "search": "Search",
+    "about": "About us",
+    "contact": "Contact"
+  },
+  "categories": {
+    "ellada": "Greece",
+    "kosmos": "World",
+    "politiki": "Politics",
+    "oikonomia": "Economy",
+    "koinonia": "Society",
+    "texnologia": "Technology",
+    "analysis": "Analysis"
+  },
+  "footer": {
+    "about": "An independent digital outlet. Original content, clear presentation and diverse perspectives.",
+    "sections": "Sections",
+    "outlet": "The outlet",
+    "copyright": "© {year} {brand}. All rights reserved.",
+    "motto": "Independent reporting · Original content",
+    "backToTop": "Back to top"
+  },
+  "home": {
+    "leadBadge": "Top story",
+    "readArticle": "Read the article",
+    "spotlight": "In the spotlight",
+    "latest": "Latest articles",
+    "ctaEyebrow": "News without the noise",
+    "ctaTitle": "News, with substance.",
+    "ctaText": "Original articles, clear presentation and diverse perspectives.",
+    "ctaButton": "About the outlet",
+    "demoNotice": "The articles in this initial version are design samples, not real news.",
+    "breaking": "Latest",
+    "mostRead": "Most read",
+    "sections": "Explore the sections",
+    "sectionsText": "All the news, organised by topic.",
+    "articlesCount": "{count, plural, =0 {No articles} one {# article} other {# articles}}"
+  },
+  "article": {
+    "breadcrumb": "Breadcrumb",
+    "author": "Editorial team",
+    "readingTime": "{minutes} min read",
+    "related": "Read also",
+    "demoNotice": "Sample article — not real news.",
+    "body": {
+      "p1": "This is sample content from the initial version of “Η Ροή των Ειδήσεων”. In normal operation, this is where the original text written and approved by the editorial team will appear.",
+      "h2": "The context of the story",
+      "p2": "Presenting a news story requires a clear distinction between confirmed facts, statements by those involved, and analysis. Each article will be able to include sources, an update date and author details.",
+      "p3": "This content is a placeholder and must be replaced before public release."
+    },
+    "share": "Share",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "shareOn": "Share on {network}",
+    "shareEmail": "Send by email",
+    "moreIn": "More from: {name}"
+  },
+  "category": {
+    "eyebrow": "Category",
+    "description": "Articles and analysis in the {name} section.",
+    "emptyTitle": "No articles yet",
+    "emptyText": "Content for this section will be published soon.",
+    "otherSections": "Other sections"
+  },
+  "search": {
+    "metaTitle": "Search",
+    "eyebrow": "Search",
+    "title": "Find an article",
+    "placeholder": "Search by title or topic…",
+    "clear": "Clear",
+    "filterAria": "Category filter",
+    "allCategories": "All",
+    "allArticles": "All articles",
+    "results": "{count, plural, one {# result} other {# results}}",
+    "emptyTitle": "No results found",
+    "emptyText": "Try different terms or remove the category filter."
+  },
+  "about": {
+    "metaTitle": "About us",
+    "eyebrow": "Identity",
+    "title": "Η Ροή των Ειδήσεων",
+    "description": "An independent digital news project.",
+    "p1": "The outlet aims to present original content with clarity, evidence and respect for the reader.",
+    "p2": "This page contains initial copy and can be adapted once the editorial identity is finalised.",
+    "values": {
+      "evidence": {
+        "title": "Evidence",
+        "text": "A clear distinction between facts, statements and analysis, with sources cited."
+      },
+      "clarity": {
+        "title": "Clarity",
+        "text": "Clean presentation, without noise or clickbait."
+      },
+      "respect": {
+        "title": "Respect",
+        "text": "Respect for the reader and for differing perspectives."
+      }
+    }
+  },
+  "contact": {
+    "metaTitle": "Contact",
+    "eyebrow": "Contact",
+    "title": "Contact",
+    "description": "For suggestions, corrections or partnerships.",
+    "demoNotice": "Add the official contact email here before publishing the website.",
+    "topics": {
+      "corrections": {
+        "title": "Corrections",
+        "text": "Spotted a mistake? Let us know so we can fix it."
+      },
+      "suggestions": {
+        "title": "Suggestions",
+        "text": "Ideas for stories and reporting are always welcome."
+      },
+      "partnerships": {
+        "title": "Partnerships",
+        "text": "For partnerships and business enquiries."
+      }
+    }
+  },
+  "offline": {
+    "title": "No internet connection",
+    "text": "Check your connection and try again. Pages you have already visited may be available from the cache."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has been moved."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "An unexpected error occurred. Please try again shortly.",
+    "retry": "Try again"
+  },
+  "articles": {
+    "to-topio-tis-enimerosis": {
+      "title": "How the news landscape is changing in the digital age",
+      "summary": "A first look at the challenges, readers' new habits and the role of trustworthy journalism.",
+      "imageAlt": "Newspapers and print media"
+    },
+    "oikonomia-kai-kathimerinotita": {
+      "title": "Economy and everyday life: the factors shaping household choices",
+      "summary": "A sample story for the economy section.",
+      "imageAlt": "Financial charts"
+    },
+    "technologia-kai-koinonia": {
+      "title": "Technology: the changes affecting everyday life",
+      "summary": "A sample story about technology and society.",
+      "imageAlt": "Electronic circuits"
+    },
+    "diethneis-exelixeis": {
+      "title": "International developments and the new balance of power",
+      "summary": "A sample story on international affairs.",
+      "imageAlt": "Parliament building"
+    },
+    "ellada-topikes-proteraiotites": {
+      "title": "Greece: issues at the centre of public debate",
+      "summary": "A sample story on Greek current affairs.",
+      "imageAlt": "Urban landscape in Greece"
+    },
+    "politiki-dimosios-dialogos": {
+      "title": "Politics and public debate: the key challenges",
+      "summary": "A sample story on political affairs.",
+      "imageAlt": "Newspapers on a table"
+    }
+  }
+}

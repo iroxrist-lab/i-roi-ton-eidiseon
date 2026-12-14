@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { site } from '@/lib/site';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Η Ροή των Ειδήσεων',
-    short_name: 'Η Ροή',
+    name: site.name,
+    short_name: site.shortName,
     description: 'Ανεξάρτητη ενημέρωση, άρθρα και αναλύσεις.',
     lang: 'el-GR',
     dir: 'ltr',
@@ -12,8 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait-primary',
-    background_color: '#f6f3ed',
-    theme_color: '#8f1d24',
+    background_color: '#f7f6f3',
+    theme_color: site.brandColor,
     categories: ['news', 'magazines'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
