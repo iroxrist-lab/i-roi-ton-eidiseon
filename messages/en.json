@@ -2,7 +2,7 @@
   "metadata": {
     "title": "Η Ροή των Ειδήσεων",
     "titleTemplate": "%s | Η Ροή των Ειδήσεων",
-    "description": "Η Ροή των Ειδήσεων (The Flow of News) — independent reporting, articles and analysis."
+    "description": "Η Ροή των Ειδήσεων — news worth talking about. Read, take a stand and join the conversation."
   },
   "common": {
     "homeAria": "Η Ροή των Ειδήσεων — Home",
@@ -12,7 +12,7 @@
     "viewAll": "View all"
   },
   "header": {
-    "tagline": "Independent news that matters",
+    "tagline": "News worth talking about",
     "searchAria": "Search",
     "toggleTheme": "Toggle light/dark theme",
     "openMenu": "Open menu",
@@ -45,27 +45,15 @@
     "backToTop": "Back to top"
   },
   "home": {
-    "leadBadge": "Top story",
-    "readArticle": "Read the article",
-    "spotlight": "In the spotlight",
-    "latest": "Latest articles",
-    "ctaEyebrow": "News without the noise",
-    "ctaTitle": "News, with substance.",
-    "ctaText": "Original articles, clear presentation and diverse perspectives.",
-    "ctaButton": "About the outlet",
-    "demoNotice": "The articles in this initial version are design samples, not real news.",
-    "breaking": "Latest",
-    "mostRead": "Most read",
-    "sections": "Explore the sections",
-    "sectionsText": "All the news, organised by topic.",
-    "articlesCount": "{count, plural, =0 {No articles} one {# article} other {# articles}}"
+    "demoNotice": "The posts and comments in this first version are design samples, not real news.",
+    "postsCount": "{count, plural, =0 {No posts} one {# post} other {# posts}}"
   },
   "article": {
     "breadcrumb": "Breadcrumb",
     "author": "Editorial team",
     "readingTime": "{minutes} min read",
-    "related": "Read also",
-    "demoNotice": "Sample article — not real news.",
+    "related": "Join other conversations",
+    "demoNotice": "Sample post — not real news.",
     "body": {
       "p1": "This is sample content from the initial version of “Η Ροή των Ειδήσεων”. In normal operation, this is where the original text written and approved by the editorial team will appear.",
       "h2": "The context of the story",
@@ -77,13 +65,14 @@
     "copied": "Link copied",
     "shareOn": "Share on {network}",
     "shareEmail": "Send by email",
-    "moreIn": "More from: {name}"
+    "moreIn": "More from: {name}",
+    "backToFeed": "Back to the feed"
   },
   "category": {
     "eyebrow": "Category",
-    "description": "Articles and analysis in the {name} section.",
-    "emptyTitle": "No articles yet",
-    "emptyText": "Content for this section will be published soon.",
+    "description": "Posts and conversations about: {name}.",
+    "emptyTitle": "No posts yet",
+    "emptyText": "Conversations on this topic will open soon.",
     "otherSections": "Other sections"
   },
   "search": {
@@ -155,36 +144,108 @@
     "text": "An unexpected error occurred. Please try again shortly.",
     "retry": "Try again"
   },
+  "feed": {
+    "heroEyebrow": "The feed",
+    "heroTitle": "The news is where the conversation starts.",
+    "heroText": "Every post comes with a question for the audience. Read it, take a stand, and talk it through with people who think like you — or don’t.",
+    "latest": "Latest posts",
+    "topics": "Topics",
+    "allTopics": "Whole feed",
+    "verified": "Verified account",
+    "handle": "@iroi",
+    "comments": "{count, plural, =0 {Be the first to comment} one {# comment} other {# comments}}",
+    "takeStance": "Take a stand",
+    "readPost": "Open",
+    "topComment": "top comment",
+    "hot": "Hot conversations",
+    "howTitle": "How it works",
+    "howRead": "Read",
+    "howReadText": "Short, well-sourced posts.",
+    "howStance": "Take a stand",
+    "howStanceText": "Vote and see where the audience stands.",
+    "howTalk": "Talk",
+    "howTalkText": "Comment, reply and lift up the best comments.",
+    "rules": "Criticise ideas, not people. The newsroom joins the conversations and answers questions."
+  },
+  "stance": {
+    "title": "Where do you stand?",
+    "agree": "I agree",
+    "disagree": "I disagree",
+    "unsure": "I need more facts",
+    "yours": "Your choice",
+    "votes": "{count, plural, one {# vote} other {# votes}}",
+    "prompt": "Vote to see what the audience thinks.",
+    "thanks": "Your vote is in — you can change it at any time."
+  },
+  "conversation": {
+    "title": "Conversation",
+    "count": "{count, plural, =0 {No comments yet} one {# comment} other {# comments}}",
+    "question": "Question for the audience",
+    "sortAria": "Sort comments",
+    "sortTop": "Top",
+    "sortNew": "Newest",
+    "name": "Your name",
+    "namePlaceholder": "Your name (e.g. Maria K.)",
+    "placeholder": "What do you think? Add your perspective…",
+    "replyPlaceholder": "Write your reply…",
+    "submit": "Post",
+    "submitReply": "Reply",
+    "cancel": "Cancel",
+    "reply": "Reply",
+    "like": "Like",
+    "delete": "Delete",
+    "confirmDelete": "Delete this comment and your replies to it?",
+    "newsroom": "Newsroom",
+    "you": "You",
+    "errorName": "Enter a name (2–40 characters).",
+    "errorText": "Comments must be 2 to 1000 characters long.",
+    "guidelines": "Be respectful: criticise ideas, not people.",
+    "shortcut": "Ctrl + Enter to send",
+    "localNotice": "Demo version: your comments, votes and likes are saved only in this browser.",
+    "empty": "Be the first to start the conversation."
+  },
   "articles": {
     "to-topio-tis-enimerosis": {
       "title": "How the news landscape is changing in the digital age",
       "summary": "A first look at the challenges, readers' new habits and the role of trustworthy journalism.",
-      "imageAlt": "Newspapers and print media"
+      "imageAlt": "Newspapers and print media",
+      "question": "Where do you get your news first — and why do you trust that source?",
+      "statement": "Social media has become most people’s main source of news."
     },
     "oikonomia-kai-kathimerinotita": {
       "title": "Economy and everyday life: the factors shaping household choices",
       "summary": "A sample story for the economy section.",
-      "imageAlt": "Financial charts"
+      "imageAlt": "Financial charts",
+      "question": "Which change in the cost of living do you feel most in your daily life?",
+      "statement": "The cost of living is the most important issue for households today."
     },
     "technologia-kai-koinonia": {
       "title": "Technology: the changes affecting everyday life",
       "summary": "A sample story about technology and society.",
-      "imageAlt": "Electronic circuits"
+      "imageAlt": "Electronic circuits",
+      "question": "Which technology has changed your life the most in recent years?",
+      "statement": "Technology makes our daily lives easier, not more stressful."
     },
     "diethneis-exelixeis": {
       "title": "International developments and the new balance of power",
       "summary": "A sample story on international affairs.",
-      "imageAlt": "Parliament building"
+      "imageAlt": "Parliament building",
+      "question": "Which international development do you think will affect Greece the most?",
+      "statement": "International developments directly affect our daily lives."
     },
     "ellada-topikes-proteraiotites": {
       "title": "Greece: issues at the centre of public debate",
       "summary": "A sample story on Greek current affairs.",
-      "imageAlt": "Urban landscape in Greece"
+      "imageAlt": "Urban landscape in Greece",
+      "question": "Which local issue should be at the top of the agenda?",
+      "statement": "Local problems don’t get the attention they deserve."
     },
     "politiki-dimosios-dialogos": {
       "title": "Politics and public debate: the key challenges",
       "summary": "A sample story on political affairs.",
-      "imageAlt": "Newspapers on a table"
+      "imageAlt": "Newspapers on a table",
+      "question": "What would make public debate more meaningful?",
+      "statement": "Public debate has become more polarised than ever."
     }
   }
 }

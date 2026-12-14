@@ -5,9 +5,12 @@ import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { articles, getArticle, getRelated } from '@/lib/articles';
+import { conversations, seedComments } from '@/lib/conversations';
 import { categoryDot } from '@/lib/category-style';
 import { absoluteUrl, site } from '@/lib/site';
-import { ArticleCard } from '@/components/article-card';
+import { ArticleRow } from '@/components/article-card';
+import { StancePoll } from '@/components/conversation/stance-poll';
+import { Conversation } from '@/components/conversation/conversation';
 import { SectionHeading } from '@/components/section-heading';
 import { DemoNotice } from '@/components/demo-notice';
 import { ReadingProgress } from '@/components/reading-progress';
@@ -59,6 +62,7 @@ export default async function ArticlePage({ params }: Props) {
     inLanguage: locale,
     mainEntityOfPage: url,
     author: [{ '@type': 'Organization', name: author }],
+    commentCount: conversations[article.slug].comments.length,
     publisher: { '@type': 'Organization', name: site.name, logo: { '@type': 'ImageObject', url: absoluteUrl('/icons/icon-512.png') } },
   };
 
@@ -121,11 +125,18 @@ export default async function ArticlePage({ params }: Props) {
         </div>
       </article>
 
-      <section className="container-page mt-24">
-        <SectionHeading title={t('article.related')} href={`/category/${article.categorySlug}`} linkLabel={t('article.moreIn', { name: t(`categories.${article.categorySlug}`) })} />
-        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="container-page mt-16 max-w-3xl space-y-16">
+        <div id="stance" className="scroll-mt-28">
+          <StancePoll slug={article.slug} statement={t(`articles.${article.slug}.statement`)} seed={conversations[article.slug].stance} />
+        </div>
+        <Conversation slug={article.slug} question={t(`articles.${article.slug}.question`)} seeds={seedComments(article, locale, site.name)} />
+      </div>
+
+      <section className="container-page mt-24 max-w-3xl">
+        <SectionHeading title={t('article.related')} href="/" linkLabel={t('article.backToFeed')} />
+        <div className="divide-y divide-line">
           {getRelated(article).map((a) => (
-            <ArticleCard key={a.id} article={a} />
+            <ArticleRow key={a.id} article={a} className="py-5 first:pt-0" />
           ))}
         </div>
       </section>
