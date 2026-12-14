@@ -1,6 +1,6 @@
 # Η Ροή των Ειδήσεων
 
-Ελληνικό ειδησεογραφικό website σε **Next.js 15**, **Tailwind CSS v4** και **next-intl** (Ελληνικά / Αγγλικά), με PWA υποστήριξη.
+Ελληνικό ειδησεογραφικό website-ροή συζητήσεων: κάθε ανάρτηση φέρνει ένα ερώτημα προς το κοινό, ψηφοφορία «Πού στέκεσαι;» και σχόλια με απαντήσεις. Χτισμένο σε **Next.js 15**, **Tailwind CSS v4** και **next-intl** (Ελληνικά / Αγγλικά), με PWA υποστήριξη.
 
 ## Τοπική εκτέλεση
 Απαιτείται Node.js ≥ 20.9.
@@ -22,9 +22,25 @@ npm run dev        # http://localhost:3000
 - `app/` — σελίδες (αρχική, άρθρο, κατηγορία, αναζήτηση, ταυτότητα, επικοινωνία, offline, 404/σφάλμα), `sitemap.ts`, `robots.ts`, `manifest.ts`
 - `components/` — header, footer, κάρτες άρθρων, share buttons, κ.λπ.
 - `lib/articles.ts` — demo δεδομένα άρθρων (χωρίς κείμενο)
+- `lib/conversations.ts` — δείγματα σχολίων και ψήφων ανά ανάρτηση
+- `lib/conversation-store.ts` — αποθήκευση σχολίων/ψήφων του επισκέπτη (προς το παρόν μόνο στον browser, `localStorage`· αντικατάστησέ το με βάση δεδομένων για κοινές συζητήσεις)
 - `lib/site.ts` — όνομα brand και URL του site
 - `messages/el.json`, `messages/en.json` — **όλα τα κείμενα** του site (UI και άρθρα)
 - `app/globals.css` — design tokens (χρώματα light/dark, γραμματοσειρές)
+
+## Branches & deployment
+| Branch | Ρόλος | Vercel |
+| --- | --- | --- |
+| `main` | **Production** | https://i-roi-ton-eidiseon.vercel.app |
+| `development` | **Staging** | Preview deployment του branch `development` |
+| `feature/*` | Νέες αλλαγές | Preview deployment ανά pull request |
+
+Ροή εργασίας:
+1. Νέο branch από το `development`: `git switch development && git pull && git switch -c feature/<όνομα>`.
+2. Pull request **προς το `development`** → έλεγχος στο staging.
+3. Όταν το staging είναι εντάξει: pull request **`development` → `main`** → production.
+
+Μην κάνεις αλλαγές απευθείας στο `main`. Διορθώσεις έκτακτης ανάγκης: branch `hotfix/*` από το `main`, PR στο `main` και μετά merge του `main` πίσω στο `development`.
 
 ## Μεταφράσεις
 Κάθε κείμενο είναι κλειδί στα `messages/*.json`, π.χ. `t('home.latest')`. Τα κλειδιά είναι type-safe: λάθος κλειδί = σφάλμα στο build. Πρόσθεσε κάθε νέο κλειδί **και στα δύο** αρχεία. Η γλώσσα αποθηκεύεται στο cookie `NEXT_LOCALE` (προεπιλογή: γλώσσα browser, αλλιώς Ελληνικά).
@@ -35,6 +51,7 @@ npm run dev        # http://localhost:3000
 - [ ] Χρησιμοποίησε εικόνες για τις οποίες έχεις δικαίωμα χρήσης.
 - [ ] Πρόσθεσε email επικοινωνίας, πολιτική απορρήτου, όρους χρήσης και ρυθμίσεις cookies.
 - [ ] Υλοποίησε ασφαλές admin authentication για τη διαχείριση άρθρων.
+- [ ] Σύνδεσε βάση δεδομένων για τα σχόλια, ώστε οι επισκέπτες να βλέπουν ο ένας τα σχόλια του άλλου, και πρόσθεσε moderation/αναφορά σχολίων.
 
 Ήδη έτοιμα: security headers, sitemap/robots, Open Graph & Twitter cards, NewsArticle structured data, σελίδες 404/σφάλματος, dark mode, PWA (ο service worker ενεργοποιείται μόνο σε production), CI (`.github/workflows/ci.yml`: lint, typecheck, build).
 

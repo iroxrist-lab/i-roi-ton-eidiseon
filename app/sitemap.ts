@@ -1,13 +1,18 @@
 import type { MetadataRoute } from 'next';
-import { articles, categorySlugs } from '@/lib/articles';
+import { categorySlugs } from '@/lib/articles';
+import { getPosts } from '@/lib/posts';
 import { absoluteUrl } from '@/lib/site';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const latest = articles.map((a) => a.date).sort().at(-1);
+// Includes posts published from /admin, so build it per request.
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await getPosts();
+  const latest = posts.map((p) => p.date).sort().at(-1);
   return [
     { url: absoluteUrl('/'), lastModified: latest, changeFrequency: 'hourly', priority: 1 },
     ...categorySlugs.map((slug) => ({ url: absoluteUrl(`/category/${slug}`), lastModified: latest, changeFrequency: 'daily' as const, priority: 0.7 })),
-    ...articles.map((a) => ({ url: absoluteUrl(`/article/${a.slug}`), lastModified: a.date, changeFrequency: 'weekly' as const, priority: 0.8 })),
+    ...posts.map((p) => ({ url: absoluteUrl(`/article/${p.slug}`), lastModified: p.date, changeFrequency: 'weekly' as const, priority: 0.8 })),
     { url: absoluteUrl('/about'), changeFrequency: 'yearly', priority: 0.3 },
     { url: absoluteUrl('/contact'), changeFrequency: 'yearly', priority: 0.3 },
   ];
