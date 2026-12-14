@@ -5,7 +5,7 @@ import type messages from '@/messages/el.json';
 export type ArticleSlug = keyof (typeof messages)['articles'];
 export type LabelKey = keyof (typeof messages)['categories'];
 
-export const categorySlugs = ['ellada', 'kosmos', 'politiki', 'oikonomia', 'koinonia', 'texnologia'] as const;
+export const categorySlugs = ['ellada', 'kosmos', 'politiki', 'oikonomia', 'koinonia', 'texnologia', 'athlitismos', 'politismos'] as const;
 export type CategorySlug = (typeof categorySlugs)[number];
 
 export type Article = {

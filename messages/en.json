@@ -34,7 +34,9 @@
     "oikonomia": "Economy",
     "koinonia": "Society",
     "texnologia": "Technology",
-    "analysis": "Analysis"
+    "analysis": "Analysis",
+    "athlitismos": "Sport",
+    "politismos": "Culture"
   },
   "footer": {
     "about": "An independent digital outlet. Original content, clear presentation and diverse perspectives.",
@@ -204,6 +206,103 @@
     "shortcut": "Ctrl + Enter to send",
     "localNotice": "Demo version: your comments, votes and likes are saved only in this browser.",
     "empty": "Be the first to start the conversation."
+  },
+  "admin": {
+    "title": "Admin",
+    "loading": "Loading…",
+    "signOut": "Sign out",
+    "viewSite": "Open the site",
+    "nav": {
+      "posts": "Posts",
+      "new": "New post"
+    },
+    "login": {
+      "title": "Admin sign-in",
+      "text": "Sign in to write and manage posts.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "invalid": "Wrong email or password."
+    },
+    "noAccess": {
+      "title": "You don’t have admin rights",
+      "text": "The account {email} is signed in but isn’t an admin. Ask an admin to set role = admin in profiles."
+    },
+    "dashboard": {
+      "subtitle": "Write, publish and manage the posts in the feed.",
+      "search": "Search titles…",
+      "empty": "No posts yet.",
+      "noMatches": "No posts match.",
+      "noCategory": "No category"
+    },
+    "filter": {
+      "label": "Status filter",
+      "all": "All",
+      "published": "Published",
+      "draft": "Drafts"
+    },
+    "actions": {
+      "view": "View on site",
+      "edit": "Edit",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "delete": "Delete"
+    },
+    "confirmDelete": "Permanently delete the post “{title}”?",
+    "notice": {
+      "published": "The post is published.",
+      "unpublished": "The post was unpublished and is now a draft.",
+      "deleted": "The post was deleted.",
+      "savedPublished": "Saved and published.",
+      "savedDraft": "Saved as a draft."
+    },
+    "editor": {
+      "back": "All posts",
+      "editTitle": "Edit post",
+      "notFound": "Post not found.",
+      "saveDraft": "Save draft",
+      "unpublishSave": "Unpublish to draft",
+      "publish": "Publish",
+      "update": "Update",
+      "title": "Title",
+      "titlePlaceholder": "A clear, informative headline",
+      "slug": "Address (URL)",
+      "slugHint": "Made from the title automatically. Latin letters, numbers and hyphens only.",
+      "excerpt": "Summary",
+      "excerptHint": "Shown under the title in the feed and when shared.",
+      "content": "Text",
+      "write": "Write",
+      "preview": "Preview",
+      "previewEmpty": "No text yet.",
+      "contentHint": "Leave a blank line between paragraphs · {count, plural, one {# paragraph} other {# paragraphs}}",
+      "category": "Category",
+      "chooseCategory": "Choose a category",
+      "image": "Main photo",
+      "addImage": "Add a photo",
+      "imageHint": "Drop it here or click · JPG, PNG, WebP up to 5 MB",
+      "replaceImage": "Change photo",
+      "removeImage": "Remove photo",
+      "conversation": "Conversation",
+      "question": "Question for the audience",
+      "questionHint": "Opens the conversation under the post. If left empty, a general question is used.",
+      "statement": "Statement for “Where do you stand?”",
+      "statementHint": "A position the audience agrees or disagrees with. If left empty, there’s no poll.",
+      "extrasMissing": "To turn these fields on, run supabase/admin-upgrade.sql once in Supabase’s SQL Editor."
+    },
+    "errors": {
+      "title": "Enter a title.",
+      "excerpt": "Enter a summary.",
+      "content": "Write the post’s text.",
+      "slug": "The address can only contain lowercase Latin letters, numbers and hyphens.",
+      "slugTaken": "Another post already uses this address. Change it.",
+      "tooLong": "A field is over its character limit.",
+      "imageType": "Choose a JPG, PNG, WebP, AVIF or GIF image.",
+      "imageSize": "The image must be 5 MB or smaller.",
+      "upload": "The photo didn’t upload.",
+      "notAllowed": "The database didn’t allow the change. Check that your account is an admin.",
+      "deleteNotAllowed": "The database didn’t allow the delete. Run supabase/admin-upgrade.sql in Supabase and try again.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "articles": {
     "to-topio-tis-enimerosis": {
