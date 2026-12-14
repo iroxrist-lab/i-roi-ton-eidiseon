@@ -1,36 +1,41 @@
 # Η Ροή των Ειδήσεων
 
-Αρχικό Next.js starter για ελληνικό ειδησεογραφικό website με newspaper αισθητική.
-
-## Περιλαμβάνει
-- Αρχική σελίδα με κεντρικό άρθρο, δευτερεύουσες ειδήσεις και κάρτες άρθρων.
-- Σελίδες άρθρων και κατηγοριών.
-- Αναζήτηση στα ενδεικτικά άρθρα.
-- Σελίδες «Ποιοι είμαστε» και «Επικοινωνία».
-- Responsive σχεδιασμό.
-- Αρχικό SQL schema για Supabase.
+Ελληνικό ειδησεογραφικό website σε **Next.js 15**, **Tailwind CSS v4** και **next-intl** (Ελληνικά / Αγγλικά), με PWA υποστήριξη.
 
 ## Τοπική εκτέλεση
-1. Εγκατάστησε Node.js LTS.
-2. Άνοιξε terminal στον φάκελο του project.
-3. Τρέξε `npm install`.
-4. Τρέξε `npm run dev`.
-5. Άνοιξε `http://localhost:3000`.
+Απαιτείται Node.js ≥ 20.9.
 
-## Supabase
-Το SQL βρίσκεται στο `supabase/schema.sql`. Δημιούργησε project στο Supabase και εκτέλεσέ το από το SQL Editor. Αντέγραψε το `.env.example` σε `.env.local` και συμπλήρωσε τα public URL και anon key.
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
+
+| Script | Περιγραφή |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build / server |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript έλεγχος |
+| `npm run icons` | Αναδημιουργία εικονιδίων & OG εικόνας από `public/logo-mark.svg` |
+
+## Δομή
+- `app/` — σελίδες (αρχική, άρθρο, κατηγορία, αναζήτηση, ταυτότητα, επικοινωνία, offline, 404/σφάλμα), `sitemap.ts`, `robots.ts`, `manifest.ts`
+- `components/` — header, footer, κάρτες άρθρων, share buttons, κ.λπ.
+- `lib/articles.ts` — demo δεδομένα άρθρων (χωρίς κείμενο)
+- `lib/site.ts` — όνομα brand και URL του site
+- `messages/el.json`, `messages/en.json` — **όλα τα κείμενα** του site (UI και άρθρα)
+- `app/globals.css` — design tokens (χρώματα light/dark, γραμματοσειρές)
+
+## Μεταφράσεις
+Κάθε κείμενο είναι κλειδί στα `messages/*.json`, π.χ. `t('home.latest')`. Τα κλειδιά είναι type-safe: λάθος κλειδί = σφάλμα στο build. Πρόσθεσε κάθε νέο κλειδί **και στα δύο** αρχεία. Η γλώσσα αποθηκεύεται στο cookie `NEXT_LOCALE` (προεπιλογή: γλώσσα browser, αλλιώς Ελληνικά).
 
 ## Πριν από δημόσια δημοσίευση
-- Αντικατάστησε τα ενδεικτικά άρθρα με πρωτότυπο και ελεγμένο περιεχόμενο.
-- Έλεγξε και αντικατάστησε τις εικόνες με εικόνες που έχεις δικαίωμα να χρησιμοποιείς.
-- Όρισε πραγματικό domain στο `app/layout.tsx` αντί για `example.com`.
-- Υλοποίησε ασφαλές admin authentication και server-side λειτουργίες δημιουργίας/επεξεργασίας άρθρων.
-- Πρόσθεσε πολιτική απορρήτου, όρους χρήσης και ρυθμίσεις cookies όπου απαιτείται.
-- Έλεγξε metadata, sitemap και structured data πριν το launch.
+- [ ] Όρισε `NEXT_PUBLIC_SITE_URL` (βλ. `.env.example`) — χρησιμοποιείται σε canonical URLs, sitemap, Open Graph.
+- [ ] Αντικατάστησε τα ενδεικτικά άρθρα με πραγματικό περιεχόμενο (ή σύνδεσε το Supabase, `supabase/schema.sql`).
+- [ ] Χρησιμοποίησε εικόνες για τις οποίες έχεις δικαίωμα χρήσης.
+- [ ] Πρόσθεσε email επικοινωνίας, πολιτική απορρήτου, όρους χρήσης και ρυθμίσεις cookies.
+- [ ] Υλοποίησε ασφαλές admin authentication για τη διαχείριση άρθρων.
 
-Τα δεδομένα άρθρων στο `lib/articles.ts` είναι προσωρινά demo δεδομένα. Το Supabase schema είναι έτοιμο ως βάση, αλλά το frontend δεν έχει ακόμη συνδεθεί σε live database.
+Ήδη έτοιμα: security headers, sitemap/robots, Open Graph & Twitter cards, NewsArticle structured data, σελίδες 404/σφάλματος, dark mode, PWA (ο service worker ενεργοποιείται μόνο σε production), CI (`.github/workflows/ci.yml`: lint, typecheck, build).
 
-## PWA (εγκατάσταση στην αρχική οθόνη)
-Το project περιλαμβάνει πλέον web app manifest, εικονίδια, service worker και βασική offline fallback σελίδα. Για να εμφανιστεί η επιλογή εγκατάστασης απαιτείται δημοσίευση μέσω HTTPS. Σε Android/Chrome, άνοιξε το website και επίλεξε «Εγκατάσταση εφαρμογής» ή «Προσθήκη στην αρχική οθόνη». Σε iPhone/Safari, επίλεξε Κοινή χρήση → «Προσθήκη στην οθόνη Αφετηρίας».
-
-Σημείωση: Η προσωρινή αποθήκευση είναι βασική. Δεν αντικαθιστά ακόμη live backend ή λειτουργικό σύστημα διαχείρισης άρθρων. Τα demo άρθρα παραμένουν ενδεικτικά.
+> Για να τρέξει το CI, κάνε commit και το `package-lock.json`.

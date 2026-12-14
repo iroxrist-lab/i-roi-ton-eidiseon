@@ -1,4 +1,4 @@
-const CACHE_NAME = 'iroi-news-v1';
+const CACHE_NAME = 'iroi-news-v3';
 const OFFLINE_URL = '/offline';
 const CORE_ASSETS = [OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png'];
 
