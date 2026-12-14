@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export function SiteFooter(){return <footer className="footer"><div className="container footer-inner"><div><div className="footer-brand">Η Ροή των Ειδήσεων</div><p>Ανεξάρτητη ενημέρωση. Πρωτότυπο περιεχόμενο.</p></div><div className="footer-links"><Link href="/about">Ποιοι είμαστε</Link><Link href="/contact">Επικοινωνία</Link></div><small>© {new Date().getFullYear()} Η Ροή των Ειδήσεων</small></div></footer>}

@@ -1,0 +1,3 @@
+import Link from 'next/link';
+import {categories} from '@/lib/articles';
+export function SiteHeader(){return <header className="site-header"><div className="masthead container"><div className="edition">ΑΝΕΞΑΡΤΗΤΟ ΨΗΦΙΑΚΟ ΜΕΣΟ</div><Link href="/" className="brand">Η Ροή των Ειδήσεων</Link><div className="masthead-bottom"><span>ΕΛΛΑΔΑ · ΚΟΣΜΟΣ · ΑΝΑΛΥΣΗ</span><span>ΕΝΗΜΕΡΩΣΗ ΜΕ ΟΥΣΙΑ</span></div></div><nav className="nav"><div className="container nav-inner"><Link href="/">ΑΡΧΙΚΗ</Link>{categories.map(c=><Link key={c.id} href={`/category/${c.slug}`}>{c.name.toLocaleUpperCase('el')}</Link>)}<Link href="/search">ΑΝΑΖΗΤΗΣΗ</Link></div></nav></header>}

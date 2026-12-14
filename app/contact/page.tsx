@@ -1,0 +1,1 @@
+export default function Contact(){return <main className="container page-section narrow"><p className="eyebrow">ΕΠΙΚΟΙΝΩΝΙΑ</p><h1 className="page-title">Επικοινωνία</h1><p className="standfirst">Για προτάσεις, διορθώσεις ή συνεργασίες.</p><p>Προσθέστε εδώ το επίσημο email επικοινωνίας πριν από τη δημοσίευση του website.</p></main>}
