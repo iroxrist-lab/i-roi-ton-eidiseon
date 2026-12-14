@@ -2,84 +2,74 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { ChevronRight } from 'lucide-react';
-import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
-import { articles, getArticle, getRelated } from '@/lib/articles';
-import { categoryDot } from '@/lib/category-style';
+import { getFormatter, getTranslations } from 'next-intl/server';
+import { getPublishedArticleBySlug } from '@/lib/public-articles';
 import { absoluteUrl, site } from '@/lib/site';
-import { ArticleCard } from '@/components/article-card';
-import { SectionHeading } from '@/components/section-heading';
-import { DemoNotice } from '@/components/demo-notice';
 import { ReadingProgress } from '@/components/reading-progress';
 import { ShareButtons } from '@/components/share-buttons';
 import { LogoMark } from '@/components/logo';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return articles.map((a) => ({ slug: a.slug }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const article = getArticle((await params).slug);
+  const { slug } = await params;
+  const article = await getPublishedArticleBySlug(slug);
+
   if (!article) return {};
-  const t = await getTranslations('articles');
-  const title = t(`${article.slug}.title`);
-  const description = t(`${article.slug}.summary`);
-  const path = `/article/${article.slug}`;
+
   return {
-    title,
-    description,
-    alternates: { canonical: path },
-    openGraph: { type: 'article', title, description, url: path, publishedTime: article.date, images: [{ url: article.image, alt: t(`${article.slug}.imageAlt`) }] },
-    twitter: { card: 'summary_large_image', title, description, images: [article.image] },
+    title: article.title,
+    description: article.excerpt || article.title,
+    alternates: { canonical: `/article/${slug}` },
+    openGraph: {
+      type: 'article',
+      title: article.title,
+      description: article.excerpt || article.title,
+      url: `/article/${slug}`,
+    },
   };
 }
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = await getPublishedArticleBySlug(slug);
+
   if (!article) notFound();
 
-  const [t, format, locale] = await Promise.all([getTranslations(), getFormatter(), getLocale()]);
-  const author = t('article.author');
-  const title = t(`articles.${article.slug}.title`);
-  const summary = t(`articles.${article.slug}.summary`);
-  const imageAlt = t(`articles.${article.slug}.imageAlt`);
-  const url = absoluteUrl(`/article/${article.slug}`);
+  const [t, format] = await Promise.all([
+    getTranslations(),
+    getFormatter(),
+  ]);
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
-    headline: title,
-    description: summary,
-    image: [article.image],
-    datePublished: article.date,
-    dateModified: article.date,
-    inLanguage: locale,
-    mainEntityOfPage: url,
-    author: [{ '@type': 'Organization', name: author }],
-    publisher: { '@type': 'Organization', name: site.name, logo: { '@type': 'ImageObject', url: absoluteUrl('/icons/icon-512.png') } },
-  };
+  const author = t('article.author');
+  const date = article.published_at || new Date().toISOString();
+  const url = absoluteUrl(`/article/${article.slug}`);
 
   return (
     <main>
       <ReadingProgress />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
       <article>
         <header className="container-page max-w-4xl pt-8 sm:pt-14">
-          <nav aria-label={t('article.breadcrumb')} className="flex items-center gap-1.5 text-sm text-faint">
-            <Link href="/" className="transition-colors hover:text-ink">{t('nav.home')}</Link>
-            <ChevronRight className="size-3.5" />
-            <Link href={`/category/${article.categorySlug}`} className="transition-colors hover:text-ink">{t(`categories.${article.categorySlug}`)}</Link>
+          <nav className="flex items-center gap-2 text-sm text-faint">
+            <Link href="/" className="hover:text-ink">
+              {t('nav.home')}
+            </Link>
+            <span>/</span>
+            <span>{article.categories?.name || 'Ειδήσεις'}</span>
           </nav>
-          <span className="mt-8 inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
-            <span aria-hidden className={`size-1.5 rounded-full ${categoryDot[article.labelKey]}`} />
-            {t(`categories.${article.labelKey}`)}
-          </span>
-          <h1 className="headline mt-4 text-4xl leading-[1.08] sm:text-5xl lg:text-[3.5rem]">{title}</h1>
-          <p className="mt-6 text-xl leading-relaxed text-muted sm:text-[1.35rem]">{summary}</p>
+
+          <h1 className="headline mt-8 text-4xl leading-tight sm:text-5xl">
+            {article.title}
+          </h1>
+
+          {article.excerpt && (
+            <p className="mt-6 text-xl leading-relaxed text-muted">
+              {article.excerpt}
+            </p>
+          )}
 
           <div className="mt-8 flex flex-col gap-5 border-y border-line py-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
@@ -87,48 +77,42 @@ export default async function ArticlePage({ params }: Props) {
               <div className="text-sm">
                 <p className="font-semibold">{author}</p>
                 <p className="text-faint">
-                  <time dateTime={article.date}>{format.dateTime(new Date(article.date), { dateStyle: 'long' })}</time> · {t('article.readingTime', { minutes: 3 })}
+                  {format.dateTime(new Date(date), { dateStyle: 'long' })}
                 </p>
               </div>
             </div>
-            <ShareButtons url={url} title={title} />
+            <ShareButtons url={url} title={article.title} />
           </div>
         </header>
 
-        <figure className="container-page mt-10 max-w-6xl">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-subtle sm:rounded-3xl">
-            <Image src={article.image} alt={imageAlt} fill priority sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover" />
-          </div>
-          <figcaption className="mx-auto mt-3 max-w-4xl text-sm text-faint">{imageAlt}</figcaption>
-        </figure>
+        {article.cover_image_url && (
+          <figure className="container-page mt-10 max-w-6xl">
+            <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-subtle">
+              <Image
+                src={article.cover_image_url}
+                alt={article.title}
+                fill
+                priority
+                sizes="(min-width: 1280px) 1200px, 100vw"
+                className="object-cover"
+              />
+            </div>
+          </figure>
+        )}
 
         <div className="container-page mt-12 max-w-3xl">
-          <div className="prose prose-lg max-w-none font-serif text-ink sm:prose-xl prose-headings:font-serif prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:text-ink/90 prose-a:text-accent prose-lead:text-ink">
-            <p className="lead font-semibold">{summary}</p>
-            <p>{t('article.body.p1')}</p>
-            <h2>{t('article.body.h2')}</h2>
-            <p>{t('article.body.p2')}</p>
-            <p>{t('article.body.p3')}</p>
+          <div className="prose prose-lg max-w-none font-serif text-ink sm:prose-xl prose-headings:font-serif prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:text-ink/90">
+            {article.content.split(/\n{2,}/).map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
           </div>
 
           <div className="mt-12 flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-semibold">{t('article.share')}</p>
-            <ShareButtons url={url} title={title} />
-          </div>
-          <div className="mt-6">
-            <DemoNotice>{t('article.demoNotice')}</DemoNotice>
+            <ShareButtons url={url} title={article.title} />
           </div>
         </div>
       </article>
-
-      <section className="container-page mt-24">
-        <SectionHeading title={t('article.related')} href={`/category/${article.categorySlug}`} linkLabel={t('article.moreIn', { name: t(`categories.${article.categorySlug}`) })} />
-        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {getRelated(article).map((a) => (
-            <ArticleCard key={a.id} article={a} />
-          ))}
-        </div>
-      </section>
     </main>
   );
 }
