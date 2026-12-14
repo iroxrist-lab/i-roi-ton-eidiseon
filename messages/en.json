@@ -165,7 +165,8 @@
     "howStanceText": "Vote and see where the audience stands.",
     "howTalk": "Talk",
     "howTalkText": "Comment, reply and lift up the best comments.",
-    "rules": "Criticise ideas, not people. The newsroom joins the conversations and answers questions."
+    "rules": "Criticise ideas, not people. The newsroom joins the conversations and answers questions.",
+    "defaultQuestion": "What do you think about this story? Add your perspective."
   },
   "stance": {
     "title": "Where do you stand?",

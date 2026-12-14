@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MessagesSquare } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { articles, categorySlugs, isCategory } from '@/lib/articles';
+import { categorySlugs, isCategory } from '@/lib/articles';
+import { getPosts } from '@/lib/posts';
 import { categoryDot } from '@/lib/category-style';
 import { PostCard } from '@/components/post-card';
 import { FeedLayout, TopicNav } from '@/components/feed-sidebar';
@@ -25,13 +26,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
   if (!isCategory(slug)) notFound();
-  const t = await getTranslations();
+  const [t, all] = await Promise.all([getTranslations(), getPosts()]);
   const name = t(`categories.${slug}`);
-  const posts = articles.filter((a) => a.categorySlug === slug);
+  const posts = all.filter((p) => p.categorySlug === slug);
 
   return (
     <main>
-      <FeedLayout active={slug}>
+      <FeedLayout active={slug} posts={all}>
         <header className="rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8">
           <p className="eyebrow">{t('category.eyebrow')}</p>
           <h1 className="headline mt-2 flex items-center gap-3 text-3xl sm:text-4xl">
@@ -49,7 +50,7 @@ export default async function CategoryPage({ params }: Props) {
         {posts.length > 0 ? (
           <div className="mt-5 space-y-5">
             {posts.map((a, i) => (
-              <PostCard key={a.id} article={a} priority={i === 0} />
+              <PostCard key={a.id} post={a} priority={i === 0} />
             ))}
           </div>
         ) : (

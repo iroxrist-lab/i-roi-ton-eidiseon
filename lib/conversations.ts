@@ -1,7 +1,8 @@
 // Sample conversations shown under each post, so the feed doesn't start empty.
 // Comments visitors write are added on top of these (see lib/conversation-store.ts).
 import type { Locale } from '@/i18n/config';
-import { articles, type Article, type ArticleSlug } from './articles';
+import type { ArticleSlug } from './articles';
+import type { Post } from './posts';
 
 type Text = Record<Locale, string>;
 type Seed = {
@@ -109,9 +110,13 @@ export const conversations: Record<ArticleSlug, { stance: Record<Stance, number>
   },
 };
 
-export function seedComments(article: Article, locale: Locale, newsroomName: string): CommentView[] {
-  const published = new Date(article.date).getTime();
-  return conversations[article.slug].comments.map((c) => ({
+type PostRef = Pick<Post, 'date' | 'sampleSlug'>;
+
+/** Sample comments for a sample post, in one language. Posts from the admin start with none. */
+export function seedComments(post: PostRef, locale: Locale, newsroomName: string): CommentView[] {
+  if (!post.sampleSlug) return [];
+  const published = new Date(post.date).getTime();
+  return conversations[post.sampleSlug].comments.map((c) => ({
     id: c.id,
     parentId: c.parentId ?? null,
     author: c.author === 'newsroom' ? newsroomName : c.author[locale],
@@ -123,23 +128,23 @@ export function seedComments(article: Article, locale: Locale, newsroomName: str
   }));
 }
 
-export const seedCount = (slug: ArticleSlug) => conversations[slug].comments.length;
+export const seedCount = (post: PostRef) => (post.sampleSlug ? conversations[post.sampleSlug].comments.length : 0);
+
+export const seedStance = (post: PostRef): Record<Stance, number> => (post.sampleSlug ? conversations[post.sampleSlug].stance : { agree: 0, disagree: 0, unsure: 0 });
 
 /** The most-liked top-level comment, shown as a preview on feed cards. */
-export function topComment(article: Article, locale: Locale, newsroomName: string) {
-  return seedComments(article, locale, newsroomName)
+export function topComment(post: PostRef, locale: Locale, newsroomName: string) {
+  return seedComments(post, locale, newsroomName)
     .filter((c) => !c.parentId)
     .sort((a, b) => b.likes - a.likes)[0];
 }
 
-/** Posts ordered by how lively their conversation is. */
-export const hottest = (count = 4) =>
-  [...articles]
-    .map((a) => {
-      const { comments, stance } = conversations[a.slug];
-      const heat = comments.reduce((sum, c) => sum + c.likes, 0) + comments.length * 10 + stances.reduce((s, k) => s + stance[k], 0) / 10;
-      return { article: a, heat };
-    })
-    .sort((a, b) => b.heat - a.heat)
-    .slice(0, count)
-    .map((x) => x.article);
+/** Posts ordered by how lively their conversation is (newest first when there's no activity yet). */
+export function hottest<P extends PostRef>(posts: P[], count = 4) {
+  const heat = (p: P) => {
+    if (!p.sampleSlug) return 0;
+    const { comments, stance } = conversations[p.sampleSlug];
+    return comments.reduce((sum, c) => sum + c.likes, 0) + comments.length * 10 + stances.reduce((s, k) => s + stance[k], 0) / 10;
+  };
+  return [...posts].sort((a, b) => heat(b) - heat(a) || b.date.localeCompare(a.date)).slice(0, count);
+}

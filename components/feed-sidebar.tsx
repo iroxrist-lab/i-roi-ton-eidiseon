@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { categorySlugs, type CategorySlug } from '@/lib/articles';
 import { hottest, seedCount } from '@/lib/conversations';
 import { categoryDot } from '@/lib/category-style';
+import type { Post } from '@/lib/posts';
 import { CommentCount } from './conversation/comment-count';
 
 /** Horizontal topic chips (mobile) / vertical topic list (desktop). `active` is the current category, or null for the whole feed. */
@@ -60,7 +61,7 @@ export function TopicNav({ active, layout }: { active: CategorySlug | null; layo
   );
 }
 
-export function HotConversations() {
+export function HotConversations({ posts }: { posts: Post[] }) {
   const t = useTranslations();
   return (
     <section aria-labelledby="hot" className="rounded-3xl border border-line bg-surface p-5 shadow-card">
@@ -68,16 +69,16 @@ export function HotConversations() {
         <Flame className="size-4 text-accent" /> {t('feed.hot')}
       </h2>
       <ol className="mt-4 space-y-4">
-        {hottest().map((a, i) => (
+        {hottest(posts).map((a, i) => (
           <li key={a.id} className="group relative flex gap-3">
             <span className="w-5 shrink-0 font-serif text-2xl leading-none font-bold text-accent/30 transition-colors group-hover:text-accent">{i + 1}</span>
             <div className="min-w-0">
               <Link href={`/article/${a.slug}#conversation`} className="line-clamp-2 text-sm leading-snug font-semibold transition-colors after:absolute after:inset-0 group-hover:text-accent">
-                {t(`articles.${a.slug}.title`)}
+                {a.title}
               </Link>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-faint">
                 <MessagesSquare className="size-3.5" />
-                <CommentCount slug={a.slug} seed={seedCount(a.slug)} />
+                <CommentCount slug={a.slug} seed={seedCount(a)} />
               </p>
             </div>
           </li>
@@ -116,7 +117,7 @@ export function HowItWorks() {
 }
 
 /** The three-column feed frame: topics | posts | conversations. */
-export function FeedLayout({ active, children }: { active: CategorySlug | null; children: React.ReactNode }) {
+export function FeedLayout({ active, posts, children }: { active: CategorySlug | null; posts: Post[]; children: React.ReactNode }) {
   return (
     <div className="container-page grid gap-8 py-6 sm:py-8 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_19rem]">
       <aside className="hidden lg:block">
@@ -127,7 +128,7 @@ export function FeedLayout({ active, children }: { active: CategorySlug | null; 
       <div className="mx-auto w-full max-w-2xl min-w-0">{children}</div>
       <aside className="hidden xl:block">
         <div className="sticky top-24 space-y-5">
-          <HotConversations />
+          {posts.length > 0 && <HotConversations posts={posts} />}
           <HowItWorks />
         </div>
       </aside>
