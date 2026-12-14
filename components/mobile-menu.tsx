@@ -37,11 +37,11 @@ export function MobileMenu() {
 
   return (
     <>
-      <button type="button" className="icon-btn lg:hidden" aria-label={t('header.openMenu')} aria-expanded={open} onClick={() => setOpen(true)}>
+      <button type="button" className="icon-btn xl:hidden" aria-label={t('header.openMenu')} aria-expanded={open} onClick={() => setOpen(true)}>
         <Menu className="size-5" />
       </button>
 
-      <div className={clsx('fixed inset-0 z-50 lg:hidden', open ? 'visible' : 'invisible')} aria-hidden={!open}>
+      <div className={clsx('fixed inset-0 z-50 xl:hidden', open ? 'visible' : 'invisible')} aria-hidden={!open}>
         <div
           className={clsx('absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity', open ? 'opacity-100' : 'opacity-0')}
           onClick={() => setOpen(false)}

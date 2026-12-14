@@ -8,5 +8,7 @@ export const categoryDot: Record<LabelKey, string> = {
   oikonomia: 'bg-amber-500',
   koinonia: 'bg-violet-500',
   texnologia: 'bg-indigo-500',
+  athlitismos: 'bg-lime-500',
+  politismos: 'bg-fuchsia-500',
   analysis: 'bg-accent',
 };
