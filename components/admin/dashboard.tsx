@@ -1,0 +1,221 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { clsx } from 'clsx';
+import { Eye, EyeOff, FileText, ImageOff, Loader2, Pencil, Plus, Search, Send, Trash2 } from 'lucide-react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { useAdmin } from './admin-gate';
+import { loadArticles, removeImage, type AdminArticle, type Status } from './data';
+import { StatusBadge } from './status-badge';
+
+type Filter = 'all' | Status;
+
+export function Dashboard() {
+  const t = useTranslations('admin');
+  const format = useFormatter();
+  const { supabase } = useAdmin();
+  const [rows, setRows] = useState<AdminArticle[] | null>(null);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [q, setQ] = useState('');
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+
+  const refresh = useCallback(async () => {
+    const { rows, error } = await loadArticles(supabase);
+    if (error) setNotice({ tone: 'error', text: error.message });
+    setRows(rows);
+  }, [supabase]);
+
+  useEffect(() => {
+    refresh();
+    // A saved/deleted message handed over from the editor.
+    const flash = sessionStorage.getItem('admin-flash');
+    if (flash) {
+      sessionStorage.removeItem('admin-flash');
+      setNotice({ tone: 'ok', text: flash });
+    }
+  }, [refresh]);
+
+  const counts = useMemo(
+    () => ({
+      all: rows?.length ?? 0,
+      published: rows?.filter((r) => r.status === 'published').length ?? 0,
+      draft: rows?.filter((r) => r.status === 'draft').length ?? 0,
+    }),
+    [rows],
+  );
+
+  const visible = useMemo(() => {
+    const term = q.trim().toLocaleLowerCase('el');
+    return (rows ?? []).filter((r) => (filter === 'all' || r.status === filter) && (!term || r.title.toLocaleLowerCase('el').includes(term)));
+  }, [rows, filter, q]);
+
+  async function setStatus(row: AdminArticle, status: Status) {
+    setBusyId(row.id);
+    setNotice(null);
+    const { data, error } = await supabase
+      .from('articles')
+      .update({ status, published_at: status === 'published' ? row.published_at ?? new Date().toISOString() : row.published_at })
+      .eq('id', row.id)
+      .select('id');
+    if (error || !data?.length) setNotice({ tone: 'error', text: error?.message ?? t('errors.notAllowed') });
+    else setNotice({ tone: 'ok', text: status === 'published' ? t('notice.published') : t('notice.unpublished') });
+    await refresh();
+    setBusyId(null);
+  }
+
+  async function remove(row: AdminArticle) {
+    if (!confirm(t('confirmDelete', { title: row.title }))) return;
+    setBusyId(row.id);
+    setNotice(null);
+    const { data, error } = await supabase.from('articles').delete().eq('id', row.id).select('id');
+    if (error || !data?.length) setNotice({ tone: 'error', text: error?.message ?? t('errors.deleteNotAllowed') });
+    else {
+      await removeImage(supabase, row.cover_image_url);
+      setNotice({ tone: 'ok', text: t('notice.deleted') });
+    }
+    await refresh();
+    setBusyId(null);
+  }
+
+  const tabs: { key: Filter; label: string }[] = [
+    { key: 'all', label: t('filter.all') },
+    { key: 'published', label: t('filter.published') },
+    { key: 'draft', label: t('filter.draft') },
+  ];
+
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="headline text-3xl">{t('nav.posts')}</h1>
+          <p className="mt-1 text-sm text-muted">{t('dashboard.subtitle')}</p>
+        </div>
+        <Link href="/admin/new" className="btn-primary">
+          <Plus className="size-4" /> {t('nav.new')}
+        </Link>
+      </div>
+
+      <dl className="mt-6 grid grid-cols-3 gap-3">
+        {tabs.map((tab) => (
+          <div key={tab.key} className="rounded-2xl border border-line bg-surface p-4">
+            <dt className="text-xs font-semibold text-faint">{tab.label}</dt>
+            <dd className="mt-1 text-2xl font-bold tabular-nums">{rows ? counts[tab.key] : '–'}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {notice && (
+        <p
+          role={notice.tone === 'error' ? 'alert' : 'status'}
+          className={clsx(
+            'mt-6 rounded-xl px-4 py-3 text-sm font-medium',
+            notice.tone === 'ok' ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200' : 'bg-accent-soft text-accent',
+          )}
+        >
+          {notice.text}
+        </p>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div role="group" aria-label={t('filter.label')} className="inline-flex rounded-full border border-line bg-surface p-1">
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              aria-pressed={filter === tab.key}
+              onClick={() => setFilter(tab.key)}
+              className={clsx('h-8 cursor-pointer rounded-full px-3.5 text-sm font-medium transition-colors', filter === tab.key ? 'bg-ink text-canvas' : 'text-muted hover:text-ink')}
+            >
+              {tab.label} <span className="tabular-nums opacity-60">{counts[tab.key]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="relative ml-auto w-full sm:w-64">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t('dashboard.search')}
+            aria-label={t('dashboard.search')}
+            className="h-10 w-full rounded-full border border-line bg-surface pr-4 pl-9 text-sm outline-none focus:border-accent focus:ring-4 focus:ring-accent/15"
+          />
+        </div>
+      </div>
+
+      <div className="mt-4 overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
+        {rows === null ? (
+          <div className="grid place-items-center py-20 text-muted">
+            <Loader2 className="size-6 animate-spin" />
+          </div>
+        ) : visible.length === 0 ? (
+          <div className="flex flex-col items-center px-6 py-16 text-center">
+            <span className="grid size-12 place-items-center rounded-full bg-subtle text-faint">
+              <FileText className="size-6" />
+            </span>
+            <p className="mt-4 font-semibold">{rows.length === 0 ? t('dashboard.empty') : t('dashboard.noMatches')}</p>
+            {rows.length === 0 && (
+              <Link href="/admin/new" className="btn-outline mt-5">
+                <Plus className="size-4" /> {t('nav.new')}
+              </Link>
+            )}
+          </div>
+        ) : (
+          <ul className="divide-y divide-line">
+            {visible.map((r) => {
+              const busy = busyId === r.id;
+              return (
+                <li key={r.id} className={clsx('flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4', busy && 'opacity-60')}>
+                  <div className="flex min-w-0 flex-1 items-center gap-4">
+                    <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-subtle text-faint">
+                      {r.cover_image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail from any host
+                        <img src={r.cover_image_url} alt="" className="size-full object-cover" />
+                      ) : (
+                        <ImageOff className="size-5" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <Link href={`/admin/edit/${r.id}`} className="line-clamp-2 font-semibold leading-snug hover:text-accent">
+                        {r.title}
+                      </Link>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-faint">
+                        <StatusBadge status={r.status} />
+                        <span>{r.categories?.name ?? t('dashboard.noCategory')}</span>·
+                        <span>{format.dateTime(new Date(r.published_at ?? r.created_at), { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
+                    {r.status === 'published' && (
+                      <Link href={`/article/${r.slug}`} target="_blank" className="icon-btn size-9" aria-label={t('actions.view')} title={t('actions.view')}>
+                        <Eye className="size-4" />
+                      </Link>
+                    )}
+                    <Link href={`/admin/edit/${r.id}`} className="icon-btn size-9" aria-label={t('actions.edit')} title={t('actions.edit')}>
+                      <Pencil className="size-4" />
+                    </Link>
+                    {r.status === 'published' ? (
+                      <button type="button" disabled={busy} onClick={() => setStatus(r, 'draft')} className="icon-btn size-9" aria-label={t('actions.unpublish')} title={t('actions.unpublish')}>
+                        <EyeOff className="size-4" />
+                      </button>
+                    ) : (
+                      <button type="button" disabled={busy} onClick={() => setStatus(r, 'published')} className="icon-btn size-9" aria-label={t('actions.publish')} title={t('actions.publish')}>
+                        <Send className="size-4" />
+                      </button>
+                    )}
+                    <button type="button" disabled={busy} onClick={() => remove(r)} className="icon-btn size-9 hover:text-accent" aria-label={t('actions.delete')} title={t('actions.delete')}>
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+}

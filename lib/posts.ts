@@ -24,7 +24,7 @@ export type Post = {
   dot: string;
   /** Question for the audience. */
   question: string;
-  /** Statement for the "Where do you stand?" poll; sample posts only for now. */
+  /** Statement for the "Where do you stand?" poll, if the post has one. */
   statement: string | null;
   /** Set for sample posts, which also come with sample conversations. */
   sampleSlug: ArticleSlug | null;
@@ -65,8 +65,8 @@ function fromAdmin(a: PublicArticle, defaultQuestion: string): Post {
     categorySlug: known,
     categoryName: cat?.name ?? null,
     dot: known ? categoryDot[known] : 'bg-accent',
-    question: defaultQuestion,
-    statement: null,
+    question: a.question?.trim() || defaultQuestion,
+    statement: a.statement?.trim() || null,
     sampleSlug: null,
   };
 }

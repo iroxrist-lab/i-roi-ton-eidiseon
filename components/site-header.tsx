@@ -39,7 +39,7 @@ export function SiteHeader() {
       <header className="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur-xl backdrop-saturate-150">
         <div className="container-page flex h-16 items-center justify-between gap-6">
           <Logo />
-          <nav aria-label={t('categoriesNav')} className="hidden lg:block">
+          <nav aria-label={t('categoriesNav')} className="hidden xl:block">
             <NavLinks />
           </nav>
           <div className="flex items-center gap-0.5">

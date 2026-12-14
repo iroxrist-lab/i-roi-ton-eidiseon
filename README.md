@@ -28,6 +28,15 @@ npm run dev        # http://localhost:3000
 - `messages/el.json`, `messages/en.json` — **όλα τα κείμενα** του site (UI και άρθρα)
 - `app/globals.css` — design tokens (χρώματα light/dark, γραμματοσειρές)
 
+## Admin (`/admin`)
+Γράφεις και διαχειρίζεσαι αναρτήσεις στο `/admin` (Supabase: πίνακες `articles`, `categories`, `profiles`, bucket `article-images`).
+
+- **Ρυθμίσεις:** `NEXT_PUBLIC_SUPABASE_URL` και `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` στο `.env.local` (τοπικά) και στο Vercel.
+- **Πρόσβαση:** χρήστης στο Supabase → Authentication → Users, με `role = 'admin'` στον πίνακα `profiles`.
+- **Μία φορά:** τρέξε το `supabase/admin-upgrade.sql` στο SQL Editor. Προσθέτει τα πεδία «Ερώτημα προς το κοινό» και «Πού στέκεσαι;» και επιτρέπει τη διαγραφή αναρτήσεων/εικόνων.
+- Λίστα με φίλτρα και αναζήτηση, νέα ανάρτηση, επεξεργασία, δημοσίευση/απόσυρση, διαγραφή, ανέβασμα φωτογραφίας και προεπισκόπηση κειμένου.
+- Όσο η βάση δεν έχει δημοσιευμένες αναρτήσεις, το site δείχνει τα ενδεικτικά δείγματα.
+
 ## Branches & deployment
 | Branch | Ρόλος | Vercel |
 | --- | --- | --- |
@@ -50,7 +59,6 @@ npm run dev        # http://localhost:3000
 - [ ] Αντικατάστησε τα ενδεικτικά άρθρα με πραγματικό περιεχόμενο (ή σύνδεσε το Supabase, `supabase/schema.sql`).
 - [ ] Χρησιμοποίησε εικόνες για τις οποίες έχεις δικαίωμα χρήσης.
 - [ ] Πρόσθεσε email επικοινωνίας, πολιτική απορρήτου, όρους χρήσης και ρυθμίσεις cookies.
-- [ ] Υλοποίησε ασφαλές admin authentication για τη διαχείριση άρθρων.
 - [ ] Σύνδεσε βάση δεδομένων για τα σχόλια, ώστε οι επισκέπτες να βλέπουν ο ένας τα σχόλια του άλλου, και πρόσθεσε moderation/αναφορά σχολίων.
 
 Ήδη έτοιμα: security headers, sitemap/robots, Open Graph & Twitter cards, NewsArticle structured data, σελίδες 404/σφάλματος, dark mode, PWA (ο service worker ενεργοποιείται μόνο σε production), CI (`.github/workflows/ci.yml`: lint, typecheck, build).
