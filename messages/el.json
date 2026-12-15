@@ -53,7 +53,7 @@
   "article": {
     "breadcrumb": "Διαδρομή",
     "author": "Συντακτική ομάδα",
-    "readingTime": "{minutes} λεπτά ανάγνωση",
+    "readingTime": "{minutes, plural, one {# λεπτό} other {# λεπτά}} ανάγνωση",
     "related": "Συνέχισε σε άλλες συζητήσεις",
     "demoNotice": "Δοκιμαστική ανάρτηση — όχι πραγματική είδηση.",
     "body": {
