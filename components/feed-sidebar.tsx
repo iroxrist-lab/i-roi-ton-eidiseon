@@ -1,70 +1,14 @@
 import Link from 'next/link';
-import { clsx } from 'clsx';
 import { BookOpen, Flame, MessagesSquare, Vote } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { categorySlugs, type CategorySlug } from '@/lib/articles';
 import { hottest } from '@/lib/conversations';
-import { categoryDot } from '@/lib/category-style';
 import type { Post } from '@/lib/posts';
 import { CommentCount } from './conversation/comment-count';
-
-/** Horizontal topic chips (mobile) / vertical topic list (desktop). `active` is the current category, or null for the whole feed. */
-export function TopicNav({ active, layout }: { active: CategorySlug | null; layout: 'chips' | 'list' }) {
-  const t = useTranslations();
-  const items = [{ href: '/', slug: null, label: t('feed.allTopics') }, ...categorySlugs.map((slug) => ({ href: `/category/${slug}`, slug, label: t(`categories.${slug}`) }))];
-
-  if (layout === 'chips') {
-    return (
-      <nav aria-label={t('feed.topics')} className="-mx-4 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
-        <ul className="flex w-max gap-2">
-          {items.map((i) => (
-            <li key={i.href}>
-              <Link
-                href={i.href}
-                aria-current={active === i.slug ? 'page' : undefined}
-                className={clsx(
-                  'inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors',
-                  active === i.slug ? 'border-ink bg-ink text-canvas' : 'border-line bg-surface text-muted hover:border-ink hover:text-ink',
-                )}
-              >
-                {i.slug && <span aria-hidden className={clsx('size-1.5 rounded-full', categoryDot[i.slug])} />}
-                {i.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    );
-  }
-
-  return (
-    <nav aria-label={t('feed.topics')}>
-      <p className="eyebrow mb-3 px-3">{t('feed.topics')}</p>
-      <ul className="space-y-0.5">
-        {items.map((i) => (
-          <li key={i.href}>
-            <Link
-              href={i.href}
-              aria-current={active === i.slug ? 'page' : undefined}
-              className={clsx(
-                'flex h-10 items-center gap-3 rounded-xl px-3 text-[0.95rem] font-medium transition-colors',
-                active === i.slug ? 'bg-ink text-canvas' : 'text-muted hover:bg-subtle hover:text-ink',
-              )}
-            >
-              <span aria-hidden className={clsx('size-2 rounded-full', i.slug ? categoryDot[i.slug] : 'bg-accent')} />
-              {i.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
 
 export function HotConversations({ posts }: { posts: Post[] }) {
   const t = useTranslations();
   return (
-    <section aria-labelledby="hot" className="rounded-3xl border border-line bg-surface p-5 shadow-card">
+    <section aria-labelledby="hot" className="rounded-2xl border border-line bg-surface p-5">
       <h2 id="hot" className="flex items-center gap-2 text-sm font-bold">
         <Flame className="size-4 text-accent" /> {t('feed.hot')}
       </h2>
@@ -96,42 +40,51 @@ export function HowItWorks() {
     { icon: MessagesSquare, title: t('howTalk'), text: t('howTalkText') },
   ];
   return (
-    <section aria-labelledby="how" className="rounded-3xl bg-[#121216] p-5 text-white">
+    <section aria-labelledby="how" className="rounded-2xl border border-line bg-subtle/60 p-5">
       <h2 id="how" className="text-sm font-bold">{t('howTitle')}</h2>
       <ol className="mt-4 space-y-4">
         {steps.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-accent ring-1 ring-line">
               <Icon className="size-4" />
             </span>
             <div className="text-sm">
               <p className="font-semibold">{title}</p>
-              <p className="mt-0.5 text-white/65">{text}</p>
+              <p className="mt-0.5 text-muted">{text}</p>
             </div>
           </li>
         ))}
       </ol>
-      <p className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-white/55">{t('rules')}</p>
+      <p className="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-faint">{t('rules')}</p>
     </section>
   );
 }
 
-/** The three-column feed frame: topics | posts | conversations. */
-export function FeedLayout({ active, posts, children }: { active: CategorySlug | null; posts: Post[]; children: React.ReactNode }) {
+/** Small print under the side column, so About/Contact stay one glance away without a top bar. */
+function RailFooter() {
+  const t = useTranslations();
   return (
-    <div className="container-page grid gap-8 py-6 sm:py-8 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_19rem]">
-      <aside className="hidden lg:block">
-        <div className="sticky top-24">
-          <TopicNav active={active} layout="list" />
-        </div>
-      </aside>
-      <div className="mx-auto w-full max-w-2xl min-w-0">{children}</div>
-      <aside className="hidden xl:block">
-        <div className="sticky top-24 space-y-5">
-          {posts.length > 0 && <HotConversations posts={posts} />}
-          <HowItWorks />
-        </div>
-      </aside>
+    <nav aria-label={t('footer.outlet')} className="flex gap-3 px-1 text-xs text-faint">
+      <Link href="/about" className="hover:text-ink">{t('nav.about')}</Link>
+      <Link href="/contact" className="hover:text-ink">{t('nav.contact')}</Link>
+    </nav>
+  );
+}
+
+/** The feed frame: posts | conversations. Sections are in the header bar. */
+export function FeedLayout({ posts, children }: { posts: Post[]; children: React.ReactNode }) {
+  return (
+    <div className="container-page py-6 sm:py-8">
+      <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] xl:gap-12">
+        <div className="mx-auto w-full max-w-2xl min-w-0">{children}</div>
+        <aside className="hidden lg:block">
+          <div className="sticky top-32 space-y-5">
+            {posts.length > 0 && <HotConversations posts={posts} />}
+            <HowItWorks />
+            <RailFooter />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
