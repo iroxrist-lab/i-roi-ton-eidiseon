@@ -4,7 +4,8 @@ import { cache } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { articles, isCategory, type ArticleSlug } from './articles';
 import { categoryDot } from './category-style';
-import { getPublishedArticles, type PublicArticle } from './public-articles';
+import { conversations } from './conversations';
+import { getCommentCounts, getPublishedArticles, type PublicArticle } from './public-articles';
 
 export type Post = {
   id: string;
@@ -26,6 +27,8 @@ export type Post = {
   question: string;
   /** Statement for the "Where do you stand?" poll, if the post has one. */
   statement: string | null;
+  /** Sample comments plus comments stored in the database. */
+  commentCount: number;
   /** Set for sample posts, which also come with sample conversations. */
   sampleSlug: ArticleSlug | null;
 };
@@ -46,6 +49,7 @@ async function samplePosts(): Promise<Post[]> {
     dot: categoryDot[a.labelKey],
     question: t(`articles.${a.slug}.question`),
     statement: t(`articles.${a.slug}.statement`),
+    commentCount: conversations[a.slug].comments.length,
     sampleSlug: a.slug,
   }));
 }
@@ -67,15 +71,21 @@ function fromAdmin(a: PublicArticle, defaultQuestion: string): Post {
     dot: known ? categoryDot[known] : 'bg-accent',
     question: a.question?.trim() || defaultQuestion,
     statement: a.statement?.trim() || null,
+    commentCount: 0,
     sampleSlug: null,
   };
 }
 
 export const getPosts = cache(async (): Promise<Post[]> => {
   const published = await getPublishedArticles();
-  if (published.length === 0) return samplePosts();
-  const t = await getTranslations('feed');
-  return published.map((a) => fromAdmin(a, t('defaultQuestion')));
+  let posts: Post[];
+  if (published.length === 0) posts = await samplePosts();
+  else {
+    const t = await getTranslations('feed');
+    posts = published.map((a) => fromAdmin(a, t('defaultQuestion')));
+  }
+  const counts = await getCommentCounts(posts.map((p) => p.slug));
+  return posts.map((p) => ({ ...p, commentCount: p.commentCount + (counts.get(p.slug) ?? 0) }));
 });
 
 export const getPost = async (slug: string) => (await getPosts()).find((p) => p.slug === slug);

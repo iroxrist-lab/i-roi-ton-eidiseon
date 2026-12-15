@@ -3,7 +3,7 @@ import { clsx } from 'clsx';
 import { BookOpen, Flame, MessagesSquare, Vote } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { categorySlugs, type CategorySlug } from '@/lib/articles';
-import { hottest, seedCount } from '@/lib/conversations';
+import { hottest } from '@/lib/conversations';
 import { categoryDot } from '@/lib/category-style';
 import type { Post } from '@/lib/posts';
 import { CommentCount } from './conversation/comment-count';
@@ -78,7 +78,7 @@ export function HotConversations({ posts }: { posts: Post[] }) {
               </Link>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-faint">
                 <MessagesSquare className="size-3.5" />
-                <CommentCount slug={a.slug} seed={seedCount(a)} />
+                <CommentCount slug={a.slug} count={a.commentCount} />
               </p>
             </div>
           </li>

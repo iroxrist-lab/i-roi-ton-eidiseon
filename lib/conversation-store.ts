@@ -1,8 +1,9 @@
 'use client';
 
-// Keeps the visitor's own comments, likes and poll votes in localStorage.
-// This is the demo backend: everything stays in this browser. To make conversations
-// shared between visitors, replace these functions with calls to a database/API.
+// Browser-side conversation data.
+// - Always: the visitor's display name and a random device key (identifies "your" comments in the database).
+// - Without Supabase (local demo): the visitor's own comments, likes and votes, kept in this browser only.
+// - With Supabase: likes on the sample comments, which aren't in the database.
 import { useSyncExternalStore } from 'react';
 import type { Stance } from './conversations';
 
@@ -89,6 +90,27 @@ export function toggleLike(id: string) {
     else liked[id] = true;
     return { ...s, liked };
   });
+}
+
+export function setName(name: string) {
+  write((s) => ({ ...s, name }));
+}
+
+const DEVICE_KEY = 'roi-device-key';
+
+/** A random key for this browser. Only its hash is stored in the database. */
+export function deviceToken() {
+  try {
+    let token = localStorage.getItem(DEVICE_KEY);
+    if (!token || token.length < 20) {
+      token = `${newId()}${newId()}`.replace(/-/g, '');
+      localStorage.setItem(DEVICE_KEY, token);
+    }
+    return token;
+  } catch {
+    // Storage disabled: a key for this page view only.
+    return `${newId()}${newId()}`.replace(/-/g, '');
+  }
 }
 
 export function setStance(slug: string, stance: Stance) {

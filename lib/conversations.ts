@@ -140,9 +140,9 @@ export function topComment(post: PostRef, locale: Locale, newsroomName: string) 
 }
 
 /** Posts ordered by how lively their conversation is (newest first when there's no activity yet). */
-export function hottest<P extends PostRef>(posts: P[], count = 4) {
+export function hottest<P extends PostRef & Pick<Post, 'commentCount'>>(posts: P[], count = 4) {
   const heat = (p: P) => {
-    if (!p.sampleSlug) return 0;
+    if (!p.sampleSlug) return p.commentCount * 10;
     const { comments, stance } = conversations[p.sampleSlug];
     return comments.reduce((sum, c) => sum + c.likes, 0) + comments.length * 10 + stances.reduce((s, k) => s + stance[k], 0) / 10;
   };

@@ -23,7 +23,7 @@ npm run dev        # http://localhost:3000
 - `components/` — header, footer, κάρτες άρθρων, share buttons, κ.λπ.
 - `lib/articles.ts` — demo δεδομένα άρθρων (χωρίς κείμενο)
 - `lib/conversations.ts` — δείγματα σχολίων και ψήφων ανά ανάρτηση
-- `lib/conversation-store.ts` — αποθήκευση σχολίων/ψήφων του επισκέπτη (προς το παρόν μόνο στον browser, `localStorage`· αντικατάστησέ το με βάση δεδομένων για κοινές συζητήσεις)
+- `components/conversation/provider.tsx` — φόρτωση/αποθήκευση σχολίων και ψήφων στο Supabase (`supabase/comments.sql`)· χωρίς Supabase, δοκιμαστική λειτουργία μόνο στον browser (`lib/conversation-store.ts`)
 - `lib/site.ts` — όνομα brand και URL του site
 - `messages/el.json`, `messages/en.json` — **όλα τα κείμενα** του site (UI και άρθρα)
 - `app/globals.css` — design tokens (χρώματα light/dark, γραμματοσειρές)
@@ -33,6 +33,7 @@ npm run dev        # http://localhost:3000
 
 - **Ρυθμίσεις:** `NEXT_PUBLIC_SUPABASE_URL` και `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` στο `.env.local` (τοπικά) και στο Vercel.
 - **Πρόσβαση:** χρήστης στο Supabase → Authentication → Users, με `role = 'admin'` στον πίνακα `profiles`.
+- **Σχόλια:** τρέξε μία φορά το `supabase/comments.sql` στο SQL Editor. Τα σχόλια, τα «μου αρέσει» και οι ψήφοι αποθηκεύονται στη βάση και τα βλέπουν όλοι. Οι επισκέπτες δεν κάνουν λογαριασμό· κάθε browser έχει ένα τυχαίο κλειδί (η βάση κρατά μόνο το hash του) για να διαγράφει τα δικά του σχόλια. Οι διαχειριστές μπορούν να διαγράψουν οποιοδήποτε σχόλιο από τη σελίδα της ανάρτησης, και τα σχόλιά τους εμφανίζονται ως «Σύνταξη».
 - **Μία φορά:** τρέξε το `supabase/admin-upgrade.sql` στο SQL Editor. Προσθέτει τα πεδία «Ερώτημα προς το κοινό» και «Πού στέκεσαι;» και επιτρέπει τη διαγραφή αναρτήσεων/εικόνων.
 - Λίστα με φίλτρα και αναζήτηση, νέα ανάρτηση, επεξεργασία, δημοσίευση/απόσυρση, διαγραφή, ανέβασμα φωτογραφίας και προεπισκόπηση κειμένου.
 - Όσο η βάση δεν έχει δημοσιευμένες αναρτήσεις, το site δείχνει τα ενδεικτικά δείγματα.
@@ -59,7 +60,7 @@ npm run dev        # http://localhost:3000
 - [ ] Αντικατάστησε τα ενδεικτικά άρθρα με πραγματικό περιεχόμενο (ή σύνδεσε το Supabase, `supabase/schema.sql`).
 - [ ] Χρησιμοποίησε εικόνες για τις οποίες έχεις δικαίωμα χρήσης.
 - [ ] Πρόσθεσε email επικοινωνίας, πολιτική απορρήτου, όρους χρήσης και ρυθμίσεις cookies.
-- [ ] Σύνδεσε βάση δεδομένων για τα σχόλια, ώστε οι επισκέπτες να βλέπουν ο ένας τα σχόλια του άλλου, και πρόσθεσε moderation/αναφορά σχολίων.
+- [ ] Πρόσθεσε αναφορά σχολίων από τους επισκέπτες και, αν χρειαστεί, CAPTCHA κατά του spam.
 
 Ήδη έτοιμα: security headers, sitemap/robots, Open Graph & Twitter cards, NewsArticle structured data, σελίδες 404/σφάλματος, dark mode, PWA (ο service worker ενεργοποιείται μόνο σε production), CI (`.github/workflows/ci.yml`: lint, typecheck, build).
 
