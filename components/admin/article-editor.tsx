@@ -11,7 +11,7 @@ import { useAdmin, inputClass } from './admin-gate';
 import { BUCKET, IMAGE_TYPES, MAX_IMAGE_BYTES, loadArticles, removeImage, type AdminArticle, type Category, type Status } from './data';
 import { StatusBadge } from './status-badge';
 
-const LIMITS = { title: 180, excerpt: 300, question: 200, statement: 200 };
+const LIMITS = { title: 180, excerpt: 300, content: 600, question: 200, statement: 200 };
 const NO_ID = '00000000-0000-0000-0000-000000000000';
 
 function Field({ label, hint, count, max, children }: { label: string; hint?: string; count?: number; max?: number; children: React.ReactNode }) {
@@ -140,7 +140,7 @@ export function ArticleEditor({ id }: { id?: string }) {
     if (!excerpt.trim()) return setError(t('errors.excerpt'));
     if (!content.trim()) return setError(t('errors.content'));
     if (!SLUG_PATTERN.test(finalSlug)) return setError(t('errors.slug'));
-    if (title.length > LIMITS.title || excerpt.length > LIMITS.excerpt || question.length > LIMITS.question || statement.length > LIMITS.statement) return setError(t('errors.tooLong'));
+    if (title.length > LIMITS.title || excerpt.length > LIMITS.excerpt || content.trim().length > LIMITS.content || question.length > LIMITS.question || statement.length > LIMITS.statement) return setError(t('errors.tooLong'));
 
     setSaving(status);
     try {
@@ -293,7 +293,12 @@ export function ArticleEditor({ id }: { id?: string }) {
 
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-3">
-                <span className="text-sm font-medium">{t('editor.content')}</span>
+                <span className="flex items-baseline gap-3 text-sm font-medium">
+                  {t('editor.content')}
+                  <span className={clsx('text-xs tabular-nums', content.length > LIMITS.content ? 'text-accent' : 'text-faint')}>
+                    {content.length}/{LIMITS.content}
+                  </span>
+                </span>
                 <div role="tablist" className="inline-flex rounded-full border border-line p-0.5">
                   {(['write', 'preview'] as const).map((k) => (
                     <button
@@ -313,7 +318,8 @@ export function ArticleEditor({ id }: { id?: string }) {
                 <textarea
                   value={content}
                   onChange={(e) => change(setContent)(e.target.value)}
-                  rows={16}
+                  rows={9}
+                  maxLength={LIMITS.content}
                   aria-label={t('editor.content')}
                   className={clsx(inputClass, 'block resize-y py-3 font-serif text-[1.05rem] leading-relaxed')}
                 />
