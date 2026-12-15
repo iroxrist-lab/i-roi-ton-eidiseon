@@ -1,4 +1,5 @@
--- Run once in Supabase → SQL Editor. Safe to run again.
+-- Run once in Supabase → SQL Editor, in the project the site uses (egjgdnjzgrnapcwbbnqz). Safe to run again.
+-- Needs the profiles table (id, role) that the admin uses to check access.
 -- Adds the conversation fields to articles and lets admins delete articles and images.
 
 -- 1. "Question for the audience" and the "Where do you stand?" poll statement.

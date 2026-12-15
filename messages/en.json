@@ -211,7 +211,9 @@
     "errorRate": "You’ve sent a lot of comments in a short time. Wait a moment and try again.",
     "errorClosed": "Comments aren’t open on this post.",
     "errorGeneric": "Couldn’t save. Try again.",
-    "publicNotice": "Your comment will be public, under the name you entered. You can delete it from this browser."
+    "publicNotice": "Your comment will be public, under the name you entered. You can delete it from this browser.",
+    "write": "Write a comment",
+    "people": "{count, plural, one {# person taking part} other {# people taking part}}"
   },
   "admin": {
     "title": "Admin",

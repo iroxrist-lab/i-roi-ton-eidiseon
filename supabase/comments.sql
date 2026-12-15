@@ -1,5 +1,5 @@
 -- Shared conversations: comments, likes and "Where do you stand?" votes.
--- Run once in Supabase → SQL Editor. Safe to run again.
+-- Run once in Supabase → SQL Editor, in the project the site uses (egjgdnjzgrnapcwbbnqz). Safe to run again.
 --
 -- Visitors don't sign in. Each browser keeps a random key; the database stores only its hash,
 -- which identifies "your" comments, likes and vote. The tables can't be read or written
@@ -42,10 +42,15 @@ alter table public.comments enable row level security;
 alter table public.comment_likes enable row level security;
 alter table public.stance_votes enable row level security;
 
+-- True for signed-in admins (profiles.role = 'admin'); false if there is no profiles table.
 create or replace function public.roi_is_admin() returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
-$$;
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null or to_regclass('public.profiles') is null then
+    return false;
+  end if;
+  return exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
+end $$;
 
 create or replace function public.roi_device_hash(p_token text) returns text
 language plpgsql immutable set search_path = public, extensions as $$
