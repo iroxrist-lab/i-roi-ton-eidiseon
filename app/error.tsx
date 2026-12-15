@@ -14,7 +14,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   return (
     <main className="container-page flex max-w-2xl flex-col items-center py-24 text-center">
       <p className="eyebrow">{t('metadata.title')}</p>
-      <h1 className="headline mt-4 text-4xl">{t('error.title')}</h1>
+      <h1 className="headline mt-4 text-3xl">{t('error.title')}</h1>
       <p className="mt-4 text-muted">{t('error.text')}</p>
       <div className="mt-8 flex gap-3">
         <button type="button" onClick={reset} className="btn-primary">

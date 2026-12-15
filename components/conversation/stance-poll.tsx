@@ -21,7 +21,7 @@ export function StancePoll({ slug, statement }: { slug: string; statement: strin
   return (
     <section aria-labelledby={`stance-${slug}`} className="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
       <p id={`stance-${slug}`} className="eyebrow">{t('title')}</p>
-      <p className="headline mt-2 text-xl leading-snug sm:text-2xl">«{statement}»</p>
+      <p className="headline mt-2 text-lg leading-snug sm:text-xl">«{statement}»</p>
 
       <div className="mt-5 grid gap-2.5" role="group" aria-label={t('title')}>
         {stances.map((s) => {

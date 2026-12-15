@@ -8,7 +8,7 @@ export function PageHeader({ eyebrow, title, description, children }: { eyebrow:
       <div aria-hidden className="absolute -top-32 -right-20 -z-10 size-80 rounded-full bg-accent/10 blur-3xl" />
       <div className="container-page py-14 sm:py-20">
         <p className="eyebrow">{eyebrow}</p>
-        <h1 className="headline mt-3 text-4xl sm:text-5xl lg:text-6xl">{title}</h1>
+        <h1 className="headline mt-3 text-3xl sm:text-4xl">{title}</h1>
         {description && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{description}</p>}
         {children}
       </div>
