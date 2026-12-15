@@ -1,21 +1,22 @@
 'use client';
 
+import { useState } from 'react';
 import { clsx } from 'clsx';
 import { Check, HelpCircle, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { stances, type Stance } from '@/lib/conversations';
-import { setStance, useConversationStore } from '@/lib/conversation-store';
+import { useConversation } from './provider';
 
 const icons = { agree: ThumbsUp, disagree: ThumbsDown, unsure: HelpCircle };
 const bars: Record<Stance, string> = { agree: 'bg-emerald-500', disagree: 'bg-rose-500', unsure: 'bg-amber-400' };
 
 /** "Where do you stand?" — a one-tap poll on the post's statement. Results show after voting. */
-export function StancePoll({ slug, statement, seed }: { slug: string; statement: string; seed: Record<Stance, number> }) {
+export function StancePoll({ slug, statement }: { slug: string; statement: string }) {
   const t = useTranslations('stance');
-  const mine = useConversationStore().stance[slug];
-  const counts = Object.fromEntries(stances.map((s) => [s, seed[s] + (mine === s ? 1 : 0)])) as Record<Stance, number>;
+  const { stance: counts, myStance: mine, vote, status } = useConversation();
+  const [error, setError] = useState('');
   const total = stances.reduce((sum, s) => sum + counts[s], 0);
-  const pct = (s: Stance) => Math.round((counts[s] / total) * 100);
+  const pct = (s: Stance) => (total ? Math.round((counts[s] / total) * 100) : 0);
 
   return (
     <section aria-labelledby={`stance-${slug}`} className="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
@@ -31,9 +32,10 @@ export function StancePoll({ slug, statement, seed }: { slug: string; statement:
               key={s}
               type="button"
               aria-pressed={selected}
-              onClick={() => setStance(slug, s)}
+              disabled={status !== 'ready'}
+              onClick={async () => setError((await vote(s)) ?? '')}
               className={clsx(
-                'relative isolate flex h-12 cursor-pointer items-center gap-3 overflow-hidden rounded-xl border px-4 text-left text-sm font-semibold transition-colors',
+                'relative isolate flex h-12 cursor-pointer items-center disabled:cursor-wait gap-3 overflow-hidden rounded-xl border px-4 text-left text-sm font-semibold transition-colors',
                 selected ? 'border-ink' : 'border-line hover:border-ink/40',
               )}
             >
@@ -53,6 +55,11 @@ export function StancePoll({ slug, statement, seed }: { slug: string; statement:
         })}
       </div>
 
+      {error && (
+        <p role="alert" className="mt-3 text-sm font-medium text-accent">
+          {error}
+        </p>
+      )}
       <p className="mt-4 text-xs text-faint" aria-live="polite">
         {t('votes', { count: total })} · {mine ? t('thanks') : t('prompt')}
       </p>

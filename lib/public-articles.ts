@@ -50,3 +50,17 @@ export async function getPublishedArticleBySlug(slug: string) {
 
   return data as unknown as PublicArticle | null;
 }
+
+/** Number of shared comments per post (from supabase/comments.sql); empty until that has been run. */
+export async function getCommentCounts(slugs: string[]) {
+  const counts = new Map<string, number>();
+  const supabase = createSupabaseServerClient();
+  if (!supabase || slugs.length === 0) return counts;
+  const { data, error } = await supabase.rpc('get_comment_counts', { p_slugs: slugs });
+  if (error) {
+    if (error.code !== 'PGRST202') console.error('Supabase comment counts:', error.message);
+    return counts;
+  }
+  for (const row of (data ?? []) as { article_slug: string; total: number }[]) counts.set(row.article_slug, Number(row.total));
+  return counts;
+}

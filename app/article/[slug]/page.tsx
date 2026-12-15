@@ -4,11 +4,12 @@ import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { getPost, getRelated } from '@/lib/posts';
-import { seedComments, seedCount, seedStance } from '@/lib/conversations';
+import { seedComments, seedStance } from '@/lib/conversations';
 import { absoluteUrl, site } from '@/lib/site';
 import { ArticleRow } from '@/components/article-card';
 import { StancePoll } from '@/components/conversation/stance-poll';
 import { Conversation } from '@/components/conversation/conversation';
+import { ConversationProvider } from '@/components/conversation/provider';
 import { SectionHeading } from '@/components/section-heading';
 import { DemoNotice } from '@/components/demo-notice';
 import { ReadingProgress } from '@/components/reading-progress';
@@ -62,7 +63,7 @@ export default async function ArticlePage({ params }: Props) {
     inLanguage: locale,
     mainEntityOfPage: url,
     author: [{ '@type': 'Organization', name: author }],
-    commentCount: seedCount(post),
+    commentCount: post.commentCount,
     publisher: { '@type': 'Organization', name: site.name, logo: { '@type': 'ImageObject', url: absoluteUrl('/icons/icon-512.png') } },
   };
 
@@ -150,12 +151,14 @@ export default async function ArticlePage({ params }: Props) {
       </article>
 
       <div className="container-page mt-16 max-w-3xl space-y-16">
-        {post.statement && (
-          <div id="stance" className="scroll-mt-28">
-            <StancePoll slug={post.slug} statement={post.statement} seed={seedStance(post)} />
-          </div>
-        )}
-        <Conversation slug={post.slug} question={post.question} seeds={seedComments(post, locale, site.name)} />
+        <ConversationProvider slug={post.slug} seeds={seedComments(post, locale, site.name)} seedStance={seedStance(post)}>
+          {post.statement && (
+            <div id="stance" className="scroll-mt-28">
+              <StancePoll slug={post.slug} statement={post.statement} />
+            </div>
+          )}
+          <Conversation question={post.question} />
+        </ConversationProvider>
       </div>
 
       {related.length > 0 && (
