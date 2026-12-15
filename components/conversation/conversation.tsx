@@ -27,7 +27,7 @@ export function Conversation({ question }: { question: string }) {
   const repliesOf = (id: string) => comments.filter((c) => c.parentId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
   return (
-    <section id="conversation" aria-labelledby="conversation-title" className="scroll-mt-28">
+    <section id="conversation" aria-labelledby="conversation-title" className="scroll-mt-32">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="conversation-title" className="headline flex items-center gap-2.5 text-2xl sm:text-[1.75rem]">
