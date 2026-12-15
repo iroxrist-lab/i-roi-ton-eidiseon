@@ -2,30 +2,25 @@
 
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
-import { BadgeCheck, Heart, MessageCircle, MessagesSquare, Reply, Trash2 } from 'lucide-react';
+import { BadgeCheck, Heart, Loader2, MessageCircle, MessagesSquare, Reply, Trash2 } from 'lucide-react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
-import type { CommentView } from '@/lib/conversations';
-import { addComment, removeComment, toggleLike, useConversationStore } from '@/lib/conversation-store';
+import { useConversation, type Item } from './provider';
 import { Avatar } from '@/components/avatar';
 
 const NAME = { min: 2, max: 40 };
 const TEXT = { min: 2, max: 1000 };
 type Sort = 'top' | 'new';
 
-export function Conversation({ slug, question, seeds }: { slug: string; question: string; seeds: CommentView[] }) {
+/** The comments under a post. Data and actions come from <ConversationProvider>. */
+export function Conversation({ question }: { question: string }) {
   const t = useTranslations('conversation');
-  const store = useConversationStore();
+  const { comments, status, mode } = useConversation();
   const [sort, setSort] = useState<Sort>('top');
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
 
-  const comments = useMemo(() => {
-    const own: CommentView[] = (store.comments[slug] ?? []).map((c) => ({ ...c, newsroom: false, likes: 0, mine: true }));
-    return [...seeds, ...own].map((c) => (store.liked[c.id] ? { ...c, likes: c.likes + 1 } : c));
-  }, [seeds, store.comments, store.liked, slug]);
-
   const roots = useMemo(() => {
     const list = comments.filter((c) => !c.parentId);
-    const byDate = (a: CommentView, b: CommentView) => b.createdAt.localeCompare(a.createdAt);
+    const byDate = (a: Item, b: Item) => b.createdAt.localeCompare(a.createdAt);
     return list.sort(sort === 'new' ? byDate : (a, b) => b.likes - a.likes || byDate(a, b));
   }, [comments, sort]);
 
@@ -63,44 +58,49 @@ export function Conversation({ slug, question, seeds }: { slug: string; question
         <p className="headline mt-2 text-lg leading-snug sm:text-xl">{question}</p>
       </div>
 
-      <div className="mt-4">
-        <Composer slug={slug} parentId={null} onPosted={() => setSort('new')} />
-      </div>
+      {status === 'unavailable' ? (
+        <p className="mt-4 rounded-2xl border border-dashed border-line px-6 py-8 text-center text-sm text-muted">{t('unavailable')}</p>
+      ) : (
+        <div className="mt-4">
+          <Composer parentId={null} onPosted={() => setSort('new')} />
+        </div>
+      )}
 
-      {roots.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-line px-6 py-10 text-center text-sm text-muted">{t('empty')}</p>
+      {status === 'loading' ? (
+        <div className="mt-8 grid place-items-center py-10 text-muted" role="status">
+          <Loader2 className="size-5 animate-spin" />
+          <span className="sr-only">{t('loading')}</span>
+        </div>
+      ) : roots.length === 0 ? (
+        status === 'ready' && <p className="mt-8 rounded-2xl border border-dashed border-line px-6 py-10 text-center text-sm text-muted">{t('empty')}</p>
       ) : (
         <ul className="mt-8 space-y-6">
           {roots.map((c) => (
             <li key={c.id}>
-              <CommentItem slug={slug} comment={c} liked={!!store.liked[c.id]} onReply={() => setReplyingTo(c.id)} />
+              <CommentItem comment={c} onReply={() => setReplyingTo(c.id)} />
               <div className="mt-4 ml-[1.375rem] space-y-4 border-l-2 border-line pl-5 empty:hidden">
                 {repliesOf(c.id).map((r) => (
-                  <CommentItem key={r.id} slug={slug} comment={r} liked={!!store.liked[r.id]} small onReply={() => setReplyingTo(c.id)} />
+                  <CommentItem key={r.id} comment={r} small onReply={() => setReplyingTo(c.id)} />
                 ))}
                 {replyingTo === c.id && (
-                  <Composer
-                    slug={slug}
-                    parentId={c.id}
-                    replyName={c.author}
-                    autoFocus
-                    onPosted={() => setReplyingTo(null)}
-                    onCancel={() => setReplyingTo(null)}
-                  />
+                  <Composer parentId={c.id} replyName={c.author} autoFocus onPosted={() => setReplyingTo(null)} onCancel={() => setReplyingTo(null)} />
                 )}
               </div>
             </li>
           ))}
         </ul>
       )}
+      {mode === 'local' && <p className="mt-6 text-xs text-faint">{t('localNotice')}</p>}
     </section>
   );
 }
 
-function CommentItem({ slug, comment: c, liked, small, onReply }: { slug: string; comment: CommentView; liked: boolean; small?: boolean; onReply: () => void }) {
+function CommentItem({ comment: c, small, onReply }: { comment: Item; small?: boolean; onReply: () => void }) {
   const t = useTranslations('conversation');
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
+  const { like, remove, canModerate } = useConversation();
+  const [error, setError] = useState('');
   const date = new Date(c.createdAt);
   const shown = date > now ? now : date;
 
@@ -127,26 +127,30 @@ function CommentItem({ slug, comment: c, liked, small, onReply }: { slug: string
         <div className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-muted">
           <button
             type="button"
-            aria-pressed={liked}
+            aria-pressed={c.liked}
             aria-label={t('like')}
-            onClick={() => toggleLike(c.id)}
-            className={clsx('inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 transition-colors hover:bg-subtle', liked ? 'text-accent' : 'hover:text-ink')}
+            onClick={() => like(c.id)}
+            className={clsx('inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 transition-colors hover:bg-subtle', c.liked ? 'text-accent' : 'hover:text-ink')}
           >
-            <Heart className={clsx('size-4 transition-transform', liked && 'scale-110 fill-current')} />
+            <Heart className={clsx('size-4 transition-transform', c.liked && 'scale-110 fill-current')} />
             <span className="tabular-nums">{c.likes}</span>
           </button>
           <button type="button" onClick={onReply} className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 transition-colors hover:bg-subtle hover:text-ink">
             <Reply className="size-4" /> {t('reply')}
           </button>
-          {c.mine && (
+          {(c.mine || (canModerate && !c.id.startsWith('s'))) && (
             <button
               type="button"
-              onClick={() => confirm(t('confirmDelete')) && removeComment(slug, c.id)}
+              onClick={async () => {
+                if (!confirm(t('confirmDelete'))) return;
+                setError((await remove(c.id)) ?? '');
+              }}
               className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 transition-colors hover:bg-subtle hover:text-accent"
             >
               <Trash2 className="size-4" /> {t('delete')}
             </button>
           )}
+          {error && <span role="alert" className="text-accent">{error}</span>}
         </div>
       </div>
     </article>
@@ -154,14 +158,12 @@ function CommentItem({ slug, comment: c, liked, small, onReply }: { slug: string
 }
 
 function Composer({
-  slug,
   parentId,
   replyName,
   autoFocus,
   onPosted,
   onCancel,
 }: {
-  slug: string;
   parentId: string | null;
   replyName?: string;
   autoFocus?: boolean;
@@ -169,19 +171,24 @@ function Composer({
   onCancel?: () => void;
 }) {
   const t = useTranslations('conversation');
-  const storedName = useConversationStore().name;
+  const { add, savedName, mode } = useConversation();
   const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [text, setText] = useState(replyName ? `@${replyName} ` : '');
   const [error, setError] = useState<string | null>(null);
-  const name = nameDraft ?? storedName;
+  const [sending, setSending] = useState(false);
+  const name = nameDraft ?? savedName;
   const isReply = parentId !== null;
 
-  function submit() {
+  async function submit() {
+    if (sending) return;
     const author = name.trim().replace(/\s+/g, ' ');
     const body = text.trim();
     if (author.length < NAME.min || author.length > NAME.max) return setError(t('errorName'));
     if (body.length < TEXT.min || body.length > TEXT.max) return setError(t('errorText'));
-    addComment(slug, { parentId, author, text: body });
+    setSending(true);
+    const problem = await add({ parentId, author, text: body });
+    setSending(false);
+    if (problem) return setError(problem);
     setText('');
     setError(null);
     onPosted?.();
@@ -213,6 +220,8 @@ function Composer({
           <textarea
             value={text}
             autoFocus={autoFocus}
+            // Put the cursor after the pre-filled "@name ".
+            onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -239,14 +248,15 @@ function Composer({
                   {t('cancel')}
                 </button>
               )}
-              <button type="submit" disabled={!text.trim()} className="btn-primary h-9 px-4 disabled:pointer-events-none disabled:opacity-40">
+              <button type="submit" disabled={!text.trim() || sending} className="btn-primary h-9 px-4 disabled:pointer-events-none disabled:opacity-40">
+                {sending && <Loader2 className="size-4 animate-spin" />}
                 {isReply ? t('submitReply') : t('submit')}
               </button>
             </div>
           </div>
         </div>
       </div>
-      {!isReply && <p className="mt-3 border-t border-line pt-3 text-xs text-faint">{t('localNotice')}</p>}
+      {!isReply && mode === 'shared' && <p className="mt-3 border-t border-line pt-3 text-xs text-faint">{t('publicNotice')}</p>}
     </form>
   );
 }

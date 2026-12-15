@@ -3,7 +3,7 @@ import { clsx } from 'clsx';
 import { ArrowUpRight, BadgeCheck, MessageCircle, Vote } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { Post } from '@/lib/posts';
-import { seedCount, topComment } from '@/lib/conversations';
+import { topComment } from '@/lib/conversations';
 import { site } from '@/lib/site';
 import { Avatar } from './avatar';
 import { LogoMark } from './logo';
@@ -83,7 +83,7 @@ export function PostCard({ post: a, priority, className }: { post: Post; priorit
       <footer className="mt-4 flex items-center gap-1 border-t border-line pt-3 text-sm font-semibold text-muted">
         <Link href={`${href}#conversation`} className="inline-flex h-9 items-center gap-2 rounded-full px-2.5 whitespace-nowrap sm:px-3 transition-colors hover:bg-subtle hover:text-ink">
           <MessageCircle className="size-4" />
-          <CommentCount slug={a.slug} seed={seedCount(a)} />
+          <CommentCount slug={a.slug} count={a.commentCount} />
         </Link>
         {a.statement && (
           <Link href={`${href}#stance`} className="inline-flex h-9 items-center gap-2 rounded-full px-2.5 whitespace-nowrap transition-colors hover:bg-subtle hover:text-ink sm:px-3">
