@@ -10,7 +10,7 @@ const linkClass = 'text-white/60 transition-colors hover:text-white';
 export function SiteFooter() {
   const t = useTranslations();
   return (
-    <footer className="mt-24 bg-[#0f0f12] text-white/60">
+    <footer className="mt-24 bg-brand-strong text-white/60">
       <div className="container-page grid gap-12 py-16 md:grid-cols-[1.6fr_1fr_1fr]">
         <div className="max-w-sm">
           <Logo tone="inverse" />

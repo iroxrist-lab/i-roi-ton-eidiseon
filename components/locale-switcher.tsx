@@ -40,7 +40,7 @@ export function LocaleSwitcher({ tone = 'default' }: { tone?: 'default' | 'dark'
             className={clsx(
               'h-6 min-w-8 cursor-pointer rounded-full px-2 uppercase transition-colors',
               tone === 'dark'
-                ? active ? 'bg-white text-[#121216]' : 'text-white/70 hover:text-white'
+                ? active ? 'bg-white text-brand-strong' : 'text-white/70 hover:text-white'
                 : active ? 'bg-ink text-canvas' : 'text-muted hover:text-ink',
             )}
           >

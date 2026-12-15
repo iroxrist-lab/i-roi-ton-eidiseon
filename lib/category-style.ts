@@ -2,13 +2,14 @@ import type { LabelKey } from './articles';
 
 // Full class strings so Tailwind can detect them at build time.
 export const categoryDot: Record<LabelKey, string> = {
-  ellada: 'bg-sky-500',
-  kosmos: 'bg-teal-500',
-  politiki: 'bg-rose-600',
-  oikonomia: 'bg-amber-500',
-  koinonia: 'bg-violet-500',
-  texnologia: 'bg-indigo-500',
-  athlitismos: 'bg-lime-500',
-  politismos: 'bg-fuchsia-500',
+  // One family of muted tones that sit well next to navy and red.
+  ellada: 'bg-[#2f6db5]',
+  kosmos: 'bg-[#2b8a8a]',
+  politiki: 'bg-[#e0185f]',
+  oikonomia: 'bg-[#c58a1e]',
+  koinonia: 'bg-[#7a5ba8]',
+  texnologia: 'bg-[#4b8fd6]',
+  athlitismos: 'bg-[#3f9a5c]',
+  politismos: 'bg-[#b8507e]',
   analysis: 'bg-accent',
 };

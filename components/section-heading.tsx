@@ -5,7 +5,7 @@ export function SectionHeading({ title, href, linkLabel, description }: { title:
   return (
     <div className="mb-8 flex items-end justify-between gap-4">
       <div>
-        <h2 className="headline flex items-center gap-3 text-2xl sm:text-[1.75rem]">
+        <h2 className="headline flex items-center gap-3 text-xl sm:text-2xl">
           <span aria-hidden className="h-6 w-1.5 rounded-full bg-accent" />
           {title}
         </h2>

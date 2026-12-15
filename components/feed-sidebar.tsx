@@ -15,7 +15,7 @@ export function HotConversations({ posts }: { posts: Post[] }) {
       <ol className="mt-4 space-y-4">
         {hottest(posts).map((a, i) => (
           <li key={a.id} className="group relative flex gap-3">
-            <span className="w-5 shrink-0 font-serif text-2xl leading-none font-bold text-accent/30 transition-colors group-hover:text-accent">{i + 1}</span>
+            <span className="w-5 shrink-0 font-serif text-2xl leading-none font-bold text-brand-ink/30 transition-colors group-hover:text-accent">{i + 1}</span>
             <div className="min-w-0">
               <Link href={`/article/${a.slug}#conversation`} className="line-clamp-2 text-sm leading-snug font-semibold transition-colors after:absolute after:inset-0 group-hover:text-accent">
                 {a.title}
@@ -40,22 +40,22 @@ export function HowItWorks() {
     { icon: MessagesSquare, title: t('howTalk'), text: t('howTalkText') },
   ];
   return (
-    <section aria-labelledby="how" className="rounded-2xl border border-line bg-subtle/60 p-5">
+    <section aria-labelledby="how" className="rounded-2xl bg-brand p-5 text-white dark:bg-brand-soft dark:ring-1 dark:ring-white/10">
       <h2 id="how" className="text-sm font-bold">{t('howTitle')}</h2>
       <ol className="mt-4 space-y-4">
         {steps.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-accent ring-1 ring-line">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-white ring-1 ring-white/15">
               <Icon className="size-4" />
             </span>
             <div className="text-sm">
               <p className="font-semibold">{title}</p>
-              <p className="mt-0.5 text-muted">{text}</p>
+              <p className="mt-0.5 text-white/70">{text}</p>
             </div>
           </li>
         ))}
       </ol>
-      <p className="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-faint">{t('rules')}</p>
+      <p className="mt-5 border-t border-white/15 pt-4 text-xs leading-relaxed text-white/60">{t('rules')}</p>
     </section>
   );
 }

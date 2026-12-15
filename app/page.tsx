@@ -12,9 +12,9 @@ export default async function Home() {
     <main>
       <FeedLayout posts={posts}>
         <section className="relative isolate overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8">
-          <div aria-hidden className="absolute -top-24 -right-16 -z-10 size-64 rounded-full bg-accent/15 blur-3xl" />
+          <div aria-hidden className="absolute -top-24 -right-16 -z-10 size-64 rounded-full bg-[#9820fc]/15 blur-3xl" />
           <p className="eyebrow">{t('feed.heroEyebrow')}</p>
-          <h1 className="headline mt-2 text-3xl leading-tight sm:text-4xl">{t('feed.heroTitle')}</h1>
+          <h1 className="headline mt-2 text-2xl leading-tight sm:text-[1.85rem]">{t('feed.heroTitle')}</h1>
           <p className="mt-3 max-w-xl leading-relaxed text-muted">{t('feed.heroText')}</p>
         </section>
 

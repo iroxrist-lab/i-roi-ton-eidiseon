@@ -5,21 +5,28 @@
 
 /* Semantic design tokens — swapped for dark mode below */
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-source-serif), Georgia, ui-serif, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas: #f7f6f3;
+  /* Cool neutrals with a navy tint. */
+  --color-canvas: #f6f5f9;
   --color-surface: #ffffff;
-  --color-subtle: #efede8;
-  --color-ink: #121216;
-  --color-muted: #55555e;
-  --color-faint: #85858e;
-  --color-line: #e3e0d9;
-  --color-accent: #c1121f;
-  --color-accent-strong: #9b0d18;
-  --color-accent-soft: #fdecec;
+  --color-subtle: #efecf5;
+  --color-ink: #16121f;
+  --color-muted: #534c62;
+  --color-faint: #857e95;
+  --color-line: #e4e0ec;
+  /* Red: small highlights only (labels, active tab, logo). */
+  --color-accent: #e0185f;
+  --color-accent-strong: #bb0f4c;
+  --color-accent-soft: #ffe9f1;
+  /* Navy: the main brand colour (buttons, tinted boxes, footer, badges). */
+  --color-brand: #2e0a63;
+  --color-brand-strong: #14052b;
+  --color-brand-soft: #ebe4f5;
+  --color-brand-ink: #2e0a63;
 
-  --shadow-card: 0 1px 2px rgb(18 18 22 / 0.04), 0 8px 24px -12px rgb(18 18 22 / 0.12);
+  --shadow-card: 0 1px 2px rgb(43 13 82 / 0.04), 0 8px 24px -12px rgb(43 13 82 / 0.16);
 
   --animate-ticker: ticker 40s linear infinite;
   @keyframes ticker {
@@ -30,16 +37,20 @@
 
 @layer base {
   .dark {
-    --color-canvas: #0d0d10;
-    --color-surface: #16161b;
-    --color-subtle: #1e1e24;
-    --color-ink: #f2f1ee;
-    --color-muted: #a8a8b0;
-    --color-faint: #777780;
-    --color-line: #2a2a31;
-    --color-accent: #f0444f;
-    --color-accent-strong: #ff6b74;
-    --color-accent-soft: #2b1316;
+    --color-canvas: #0e0b15;
+    --color-surface: #16121f;
+    --color-subtle: #1f1a2b;
+    --color-ink: #f2eef8;
+    --color-muted: #b1a9c2;
+    --color-faint: #7e7692;
+    --color-line: #2c2540;
+    --color-accent: #ff3d84;
+    --color-accent-strong: #ff6da1;
+    --color-accent-soft: #2e1222;
+    --color-brand: #3f1288;
+    --color-brand-strong: #1b0f30;
+    --color-brand-soft: #251a3d;
+    --color-brand-ink: #c4a3f7;
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
     color-scheme: dark;
   }
@@ -52,7 +63,7 @@
 
   body {
     @apply min-h-dvh bg-canvas font-sans text-ink;
-    font-feature-settings: 'cv11', 'ss01';
+    
   }
 
   h1, h2, h3 {
@@ -86,7 +97,7 @@
 }
 
 @utility headline {
-  @apply font-serif font-semibold tracking-tight text-balance;
+  @apply font-serif font-bold tracking-[-0.025em] text-balance;
 }
 
 @utility scrollbar-none {
@@ -105,7 +116,7 @@
 }
 
 @utility btn-primary {
-  @apply btn bg-ink text-canvas hover:bg-accent hover:text-white;
+  @apply btn bg-brand text-white hover:bg-brand-strong;
 }
 
 @utility btn-outline {

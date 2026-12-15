@@ -72,7 +72,7 @@ export function MobileMenu() {
                       href={item.href}
                       className={clsx(
                         'flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors',
-                        isActive(item.href) ? 'bg-accent-soft text-accent' : 'text-ink hover:bg-subtle',
+                        isActive(item.href) ? 'bg-brand-soft text-brand-ink' : 'text-ink hover:bg-subtle',
                       )}
                     >
                       <item.icon className="size-5 text-faint" />
