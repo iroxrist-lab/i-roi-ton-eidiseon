@@ -21,7 +21,7 @@ const LinkedInIcon = () => (
   </svg>
 );
 
-export function ShareButtons({ url, title, layout = 'row' }: { url: string; title: string; layout?: 'row' | 'column' }) {
+export function ShareButtons({ url, title, layout = 'row', size = 'md' }: { url: string; title: string; layout?: 'row' | 'column'; size?: 'sm' | 'md' }) {
   const t = useTranslations('article');
   const [copied, setCopied] = useState(false);
   const u = encodeURIComponent(url);
@@ -41,10 +41,13 @@ export function ShareButtons({ url, title, layout = 'row' }: { url: string; titl
     } catch {}
   };
 
-  const btn = 'grid size-10 cursor-pointer place-items-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-ink hover:text-ink';
+  const btn = clsx(
+    'grid cursor-pointer place-items-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-ink hover:text-ink',
+    size === 'sm' ? 'size-9' : 'size-10',
+  );
 
   return (
-    <div className={clsx('flex gap-2', layout === 'column' && 'flex-col')} role="group" aria-label={t('share')}>
+    <div className={clsx('flex', size === 'sm' ? 'gap-1.5' : 'gap-2', layout === 'column' && 'flex-col')} role="group" aria-label={t('share')}>
       {links.map((l) => (
         <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={btn} aria-label={t('shareOn', { network: l.label })} title={t('shareOn', { network: l.label })}>
           {l.icon}
