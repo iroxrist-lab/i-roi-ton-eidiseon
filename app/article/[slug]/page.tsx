@@ -10,7 +10,7 @@ import { absoluteUrl, site } from '@/lib/site';
 import { StancePoll } from '@/components/conversation/stance-poll';
 import { Conversation } from '@/components/conversation/conversation';
 import { ConversationProvider } from '@/components/conversation/provider';
-import { ConversationCard, MobileActionBar, PostStats } from '@/components/conversation/post-actions';
+import { ConversationCard, MobileActionBar } from '@/components/conversation/post-actions';
 import { DemoNotice } from '@/components/demo-notice';
 import { ReadingProgress } from '@/components/reading-progress';
 import { ShareButtons } from '@/components/share-buttons';
@@ -122,7 +122,7 @@ export default async function ArticlePage({ params }: Props) {
               <header>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold">
                   {post.categoryName && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-accent">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 text-brand-ink">
                       <span aria-hidden className={`size-1.5 rounded-full ${post.dot}`} />
                       {post.categoryName}
                     </span>
@@ -134,8 +134,8 @@ export default async function ArticlePage({ params }: Props) {
                     })}
                   </span>
                 </div>
-                <h1 className="headline mt-5 text-[2.1rem] leading-[1.1] sm:text-5xl sm:leading-[1.06] xl:text-[3.4rem]">{post.title}</h1>
-                {post.summary && <p className="mt-5 text-lg leading-relaxed text-muted sm:text-[1.3rem] sm:leading-relaxed">{post.summary}</p>}
+                <h1 className="headline mt-5 text-[1.7rem] leading-[1.2] sm:text-[2.1rem] sm:leading-[1.18] xl:text-[2.4rem]">{post.title}</h1>
+                {post.summary && <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg sm:leading-relaxed">{post.summary}</p>}
 
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
                   <div className="flex min-w-0 items-center gap-3">
@@ -168,7 +168,7 @@ export default async function ArticlePage({ params }: Props) {
                 </figure>
               )}
 
-              <div className="prose prose-lg mt-10 max-w-[68ch] font-serif text-ink sm:prose-xl prose-headings:font-serif prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:leading-[1.75] prose-p:text-ink/90 prose-a:text-accent">
+              <div className="prose mt-8 max-w-[68ch] font-serif text-ink sm:prose-lg prose-headings:font-serif prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:leading-[1.75] prose-p:text-ink/90 prose-a:text-accent">
                 {paragraphs ? (
                   paragraphs.map((p, i) => (
                     <p key={i} className="whitespace-pre-line">
@@ -189,11 +189,6 @@ export default async function ArticlePage({ params }: Props) {
                   <DemoNotice>{t('article.demoNotice')}</DemoNotice>
                 </div>
               )}
-
-              <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-2 pl-3">
-                <PostStats hasPoll={hasPoll} />
-                <ShareButtons url={url} title={post.title} size="sm" />
-              </footer>
             </article>
 
             <aside className={clsx('lg:col-start-2 lg:row-span-2 lg:row-start-1', !hasPoll && 'max-lg:hidden')}>

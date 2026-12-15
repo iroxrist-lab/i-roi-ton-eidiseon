@@ -48,7 +48,7 @@ export function PostCard({ post: a, priority, className }: { post: Post; priorit
           ))}
       </header>
 
-      <h2 className="headline mt-4 text-[1.4rem] leading-snug sm:text-2xl">
+      <h2 className="headline mt-4 text-[1.15rem] leading-snug sm:text-xl">
         <Link href={href} className="transition-colors hover:text-accent">
           {a.title}
         </Link>
@@ -60,13 +60,6 @@ export function PostCard({ post: a, priority, className }: { post: Post; priorit
           <PostImage src={a.image} alt="" priority={priority} sizes="(min-width: 1024px) 640px, 100vw" className="transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
         </Link>
       )}
-
-      <Link href={`${href}#conversation`} className="group mt-4 block rounded-2xl bg-accent-soft p-4 transition-colors hover:bg-accent/15">
-        <p className="flex items-center gap-1.5 text-[0.7rem] font-bold tracking-[0.12em] text-accent uppercase">
-          <MessageCircle className="size-3.5" /> {t('conversation.question')}
-        </p>
-        <p className="mt-1.5 font-semibold leading-snug">{a.question}</p>
-      </Link>
 
       {top && (
         <div className="mt-4 flex gap-3">

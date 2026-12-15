@@ -5,7 +5,19 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
 import { useTranslations } from 'next-intl';
-import { categorySlugs } from '@/lib/articles';
+import { Cpu, Globe2, Landmark, LayoutGrid, MapPin, Palette, TrendingUp, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { categorySlugs, type CategorySlug } from '@/lib/articles';
+
+const icons: Record<CategorySlug, LucideIcon> = {
+  ellada: MapPin,
+  kosmos: Globe2,
+  politiki: Landmark,
+  oikonomia: TrendingUp,
+  koinonia: Users,
+  texnologia: Cpu,
+  athlitismos: Trophy,
+  politismos: Palette,
+};
 
 export function useIsActive() {
   const pathname = usePathname();
@@ -18,7 +30,10 @@ export function SectionNav() {
   const pathname = usePathname();
   const isActive = useIsActive();
   const list = useRef<HTMLUListElement>(null);
-  const items = [{ href: '/', label: t('feed.allTopics') }, ...categorySlugs.map((slug) => ({ href: `/category/${slug}`, label: t(`categories.${slug}`) }))];
+  const items = [
+    { href: '/', label: t('feed.allTopics'), Icon: LayoutGrid },
+    ...categorySlugs.map((slug) => ({ href: `/category/${slug}`, label: t(`categories.${slug}`), Icon: icons[slug] })),
+  ];
 
   // On phones, bring the current section into view.
   useEffect(() => {
@@ -30,22 +45,27 @@ export function SectionNav() {
 
   return (
     <nav aria-label={t('header.categoriesNav')} className="relative">
-      <div className="container-page">
-        <ul ref={list} className="-mx-4 flex overflow-x-auto scroll-smooth px-2 scrollbar-none sm:mx-0 sm:-ml-3 sm:px-0">
-          {items.map((item) => {
-            const active = isActive(item.href);
+      <div className="container-page py-2.5">
+        <ul
+          ref={list}
+          className="-mx-4 flex gap-1 overflow-x-auto scroll-smooth px-4 scrollbar-none sm:mx-auto sm:w-fit sm:max-w-full sm:rounded-xl sm:bg-subtle sm:p-1"
+        >
+          {items.map(({ href, label, Icon }) => {
+            const active = isActive(href);
             return (
-              <li key={item.href}>
+              <li key={href} className="shrink-0">
                 <Link
-                  href={item.href}
+                  href={href}
                   aria-current={active ? 'page' : undefined}
                   className={clsx(
-                    'relative inline-flex h-11 items-center px-3 text-sm font-medium whitespace-nowrap transition-colors',
-                    'after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors',
-                    active ? 'text-ink after:bg-accent' : 'text-muted after:bg-transparent hover:text-ink hover:after:bg-line',
+                    'inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm whitespace-nowrap transition-all',
+                    active
+                      ? 'bg-surface font-semibold text-ink shadow-[0_1px_2px_rgb(20_5_43/0.08),0_2px_8px_-2px_rgb(20_5_43/0.12)] ring-1 ring-line/70 dark:bg-white/10 dark:ring-white/10'
+                      : 'font-medium text-muted hover:bg-surface/60 hover:text-ink',
                   )}
                 >
-                  {item.label}
+                  <Icon aria-hidden className={clsx('size-4 transition-colors sm:max-xl:hidden', active ? 'text-brand-ink' : 'text-faint')} />
+                  {label}
                 </Link>
               </li>
             );

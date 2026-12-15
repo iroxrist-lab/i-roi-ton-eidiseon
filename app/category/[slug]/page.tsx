@@ -35,7 +35,7 @@ export default async function CategoryPage({ params }: Props) {
       <FeedLayout posts={all}>
         <header className="rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8">
           <p className="eyebrow">{t('category.eyebrow')}</p>
-          <h1 className="headline mt-2 flex items-center gap-3 text-3xl sm:text-4xl">
+          <h1 className="headline mt-2 flex items-center gap-3 text-2xl sm:text-3xl">
             <span aria-hidden className={`size-3 rounded-full ${categoryDot[slug]}`} />
             {name}
           </h1>

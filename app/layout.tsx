@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Source_Serif_4 } from 'next/font/google';
+import { Manrope } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import './globals.css';
@@ -8,14 +8,8 @@ import { SiteFooter } from '@/components/site-footer';
 import { ServiceWorkerRegister } from '@/components/service-worker-register';
 import { site } from '@/lib/site';
 
-const inter = Inter({ subsets: ['latin', 'greek'], variable: '--font-inter', display: 'swap' });
-const sourceSerif = Source_Serif_4({
-  subsets: ['latin', 'greek'],
-  axes: ['opsz'],
-  style: ['normal', 'italic'],
-  variable: '--font-source-serif',
-  display: 'swap',
-});
+// One rounded, geometric family for text and headlines.
+const manrope = Manrope({ subsets: ['latin', 'greek'], variable: '--font-manrope', display: 'swap' });
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([getTranslations('metadata'), getLocale()]);
@@ -42,8 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f6f3' },
-    { media: '(prefers-color-scheme: dark)', color: '#0d0d10' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f5f9' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e0b15' },
   ],
 };
 
@@ -55,7 +49,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const t = await getTranslations('common');
 
   return (
-    <html lang={locale} suppressHydrationWarning className={`${inter.variable} ${sourceSerif.variable}`}>
+    <html lang={locale} suppressHydrationWarning className={manrope.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

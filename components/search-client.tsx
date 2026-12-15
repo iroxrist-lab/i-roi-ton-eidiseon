@@ -44,7 +44,7 @@ export function SearchClient({ posts, initialQuery = '' }: { posts: Post[]; init
             onChange={(e) => setQ(e.target.value)}
             placeholder={t('search.placeholder')}
             aria-label={t('search.eyebrow')}
-            className="h-14 w-full rounded-full border border-line bg-canvas pr-12 pl-12 text-base shadow-sm transition outline-none placeholder:text-faint focus:border-accent focus:ring-4 focus:ring-accent/15 [&::-webkit-search-cancel-button]:hidden"
+            className="h-14 w-full rounded-full border border-line bg-canvas pr-12 pl-12 text-base shadow-sm transition outline-none placeholder:text-faint focus:border-brand focus:ring-4 focus:ring-brand/15 [&::-webkit-search-cancel-button]:hidden"
           />
           {q && (
             <button type="button" onClick={() => setQ('')} aria-label={t('search.clear')} className="icon-btn absolute top-1/2 right-2 size-9 -translate-y-1/2">

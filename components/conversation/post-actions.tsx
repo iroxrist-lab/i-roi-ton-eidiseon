@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { clsx } from 'clsx';
-import { Check, MessageCircle, Share2, Vote } from 'lucide-react';
+import { Check, MessageCircle, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Avatar } from '@/components/avatar';
 import { useConversation } from './provider';
@@ -17,25 +17,6 @@ function startComment() {
 function useLiveCount() {
   const { comments, stance } = useConversation();
   return { comments: comments.length, votes: stance.agree + stance.disagree + stance.unsure };
-}
-
-/** Footer of the post card: live comment and vote counts. */
-export function PostStats({ hasPoll }: { hasPoll: boolean }) {
-  const t = useTranslations();
-  const { comments, votes } = useLiveCount();
-  const item = 'inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold text-muted transition-colors hover:bg-subtle hover:text-ink';
-  return (
-    <div className="flex flex-wrap items-center gap-1">
-      <button type="button" onClick={startComment} className={clsx(item, 'cursor-pointer')}>
-        <MessageCircle className="size-4" /> {t('feed.comments', { count: comments })}
-      </button>
-      {hasPoll && (
-        <a href="#stance" className={item}>
-          <Vote className="size-4" /> {votes > 0 ? t('stance.votes', { count: votes }) : t('feed.takeStance')}
-        </a>
-      )}
-    </div>
-  );
 }
 
 /** Phones: a bar fixed to the bottom with the comment count, "Comment" and share. Hidden while the comment box is on screen. */
