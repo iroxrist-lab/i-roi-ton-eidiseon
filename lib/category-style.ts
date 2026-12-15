@@ -11,5 +11,8 @@ export const categoryDot: Record<LabelKey, string> = {
   texnologia: 'bg-[#4b8fd6]',
   athlitismos: 'bg-[#3f9a5c]',
   politismos: 'bg-[#b8507e]',
+  lifestyle: 'bg-[#d9739b]',
+  astynomika: 'bg-[#3d4a63]',
+  'social-media': 'bg-[#2fa3c7]',
   analysis: 'bg-accent',
 };

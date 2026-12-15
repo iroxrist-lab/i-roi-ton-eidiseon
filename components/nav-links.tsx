@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
 import { useTranslations } from 'next-intl';
-import { Cpu, Globe2, Landmark, LayoutGrid, MapPin, Palette, TrendingUp, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { Cpu, Globe2, Landmark, LayoutGrid, MessageSquareHeart, MapPin, Palette, ShieldAlert, Sparkles, TrendingUp, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { categorySlugs, type CategorySlug } from '@/lib/articles';
 
 const icons: Record<CategorySlug, LucideIcon> = {
@@ -17,6 +17,9 @@ const icons: Record<CategorySlug, LucideIcon> = {
   texnologia: Cpu,
   athlitismos: Trophy,
   politismos: Palette,
+  lifestyle: Sparkles,
+  astynomika: ShieldAlert,
+  'social-media': MessageSquareHeart,
 };
 
 export function useIsActive() {
@@ -58,13 +61,13 @@ export function SectionNav() {
                   href={href}
                   aria-current={active ? 'page' : undefined}
                   className={clsx(
-                    'inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm whitespace-nowrap transition-all',
+                    'inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm whitespace-nowrap transition-all sm:px-2.5 xl:px-3.5',
                     active
                       ? 'bg-surface font-semibold text-ink shadow-[0_1px_2px_rgb(20_5_43/0.08),0_2px_8px_-2px_rgb(20_5_43/0.12)] ring-1 ring-line/70 dark:bg-white/10 dark:ring-white/10'
                       : 'font-medium text-muted hover:bg-surface/60 hover:text-ink',
                   )}
                 >
-                  <Icon aria-hidden className={clsx('size-4 transition-colors sm:max-xl:hidden', active ? 'text-brand-ink' : 'text-faint')} />
+                  <Icon aria-hidden className={clsx('size-4 transition-colors sm:hidden', active ? 'text-brand-ink' : 'text-faint')} />
                   {label}
                 </Link>
               </li>
