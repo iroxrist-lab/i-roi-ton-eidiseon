@@ -41,7 +41,7 @@ export function MobileMenu() {
         <Menu className="size-5" />
       </button>
 
-      <div className={clsx('fixed inset-0 z-50 xl:hidden', open ? 'visible' : 'invisible')} aria-hidden={!open}>
+      <div className={clsx('fixed inset-0 z-50 overflow-hidden xl:hidden', open ? 'visible' : 'invisible')} aria-hidden={!open}>
         <div
           className={clsx('absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity', open ? 'opacity-100' : 'opacity-0')}
           onClick={() => setOpen(false)}
