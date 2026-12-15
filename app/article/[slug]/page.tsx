@@ -197,9 +197,9 @@ export default async function ArticlePage({ params }: Props) {
             </article>
 
             <aside className={clsx('lg:col-start-2 lg:row-span-2 lg:row-start-1', !hasPoll && 'max-lg:hidden')}>
-              <div className="space-y-6 lg:sticky lg:top-24">
+              <div className="space-y-6 lg:sticky lg:top-32">
                 {hasPoll && (
-                  <div id="stance" className="scroll-mt-28">
+                  <div id="stance" className="scroll-mt-32">
                     <StancePoll slug={post.slug} statement={post.statement!} />
                   </div>
                 )}

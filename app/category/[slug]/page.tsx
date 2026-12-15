@@ -7,7 +7,7 @@ import { categorySlugs, isCategory } from '@/lib/articles';
 import { getPosts } from '@/lib/posts';
 import { categoryDot } from '@/lib/category-style';
 import { PostCard } from '@/components/post-card';
-import { FeedLayout, TopicNav } from '@/components/feed-sidebar';
+import { FeedLayout } from '@/components/feed-sidebar';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -32,7 +32,7 @@ export default async function CategoryPage({ params }: Props) {
 
   return (
     <main>
-      <FeedLayout active={slug} posts={all}>
+      <FeedLayout posts={all}>
         <header className="rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8">
           <p className="eyebrow">{t('category.eyebrow')}</p>
           <h1 className="headline mt-2 flex items-center gap-3 text-3xl sm:text-4xl">
@@ -42,10 +42,6 @@ export default async function CategoryPage({ params }: Props) {
           <p className="mt-2 text-muted">{t('category.description', { name })}</p>
           <p className="mt-4 text-sm font-semibold text-faint">{t('home.postsCount', { count: posts.length })}</p>
         </header>
-
-        <div className="mt-5 lg:hidden">
-          <TopicNav active={slug} layout="chips" />
-        </div>
 
         {posts.length > 0 ? (
           <div className="mt-5 space-y-5">

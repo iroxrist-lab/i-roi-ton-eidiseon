@@ -11,9 +11,9 @@ import { PageHeader } from '@/components/page-header';
 
 const normalize = (s: string) => s.toLocaleLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
-export function SearchClient({ posts }: { posts: Post[] }) {
+export function SearchClient({ posts, initialQuery = '' }: { posts: Post[]; initialQuery?: string }) {
   const t = useTranslations();
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(initialQuery);
   const [cat, setCat] = useState<CategorySlug | null>(null);
 
   const results = useMemo(() => {
