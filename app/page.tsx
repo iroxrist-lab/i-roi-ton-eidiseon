@@ -2,11 +2,9 @@ import { getTranslations } from 'next-intl/server';
 import { getPosts } from '@/lib/posts';
 import { PostCard } from '@/components/post-card';
 import { FeedLayout, HotConversations, HowItWorks } from '@/components/feed-sidebar';
-import { DemoNotice } from '@/components/demo-notice';
 
 export default async function Home() {
   const [t, posts] = await Promise.all([getTranslations(), getPosts()]);
-  const samples = posts.some((p) => p.sampleSlug);
 
   return (
     <main>
@@ -19,6 +17,7 @@ export default async function Home() {
         </section>
 
         <h2 className="sr-only">{t('feed.latest')}</h2>
+        {posts.length === 0 && <p className="mt-5 rounded-3xl border border-dashed border-line p-8 text-center text-muted">{t('home.empty')}</p>}
         <div className="mt-5 space-y-5">
           {posts.map((p, i) => (
             <PostCard key={p.id} post={p} priority={i === 0} />
@@ -31,11 +30,6 @@ export default async function Home() {
           <HowItWorks />
         </div>
 
-        {samples && (
-          <div className="mt-8">
-            <DemoNotice>{t('home.demoNotice')}</DemoNotice>
-          </div>
-        )}
       </FeedLayout>
     </main>
   );

@@ -13,13 +13,8 @@ export function Logo({ className, tone = 'default' }: { className?: string; tone
   return (
     <Link href="/" className={clsx('group inline-flex shrink-0 items-center gap-2.5', className)} aria-label={t('homeAria')}>
       <LogoMark className="size-11 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
-      <span lang="el" className="flex flex-col leading-none">
-        <span className={clsx('font-serif text-[1.35rem] font-bold tracking-tight', tone === 'inverse' ? 'text-white' : 'text-ink')}>
-          {site.wordmark.primary}
-        </span>
-        <span className={clsx('mt-0.5 text-[0.6rem] font-semibold tracking-[0.22em] uppercase', tone === 'inverse' ? 'text-white/60' : 'text-muted')}>
-          {site.wordmark.secondary}
-        </span>
+      <span lang="el" className={clsx('font-serif text-[1.45rem] leading-none font-bold tracking-tight', tone === 'inverse' ? 'text-white' : 'text-ink')}>
+        {site.name}
       </span>
     </Link>
   );

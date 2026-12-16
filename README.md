@@ -1,4 +1,4 @@
-# Η Ροή των Ειδήσεων
+# Η Ροή
 
 Ελληνικό ειδησεογραφικό website-ροή συζητήσεων: κάθε ανάρτηση φέρνει ένα ερώτημα προς το κοινό, ψηφοφορία «Πού στέκεσαι;» και σχόλια με απαντήσεις. Χτισμένο σε **Next.js 15**, **Tailwind CSS v4** και **next-intl** (Ελληνικά / Αγγλικά), με PWA υποστήριξη.
 
@@ -16,16 +16,16 @@ npm run dev        # http://localhost:3000
 | `npm run build` / `npm start` | Production build / server |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript έλεγχος |
-| `npm run icons` | Αναδημιουργία εικονιδίων & OG εικόνας από `public/logo-mark.svg` |
+| `npm run og` | Αναδημιουργία της εικόνας κοινοποίησης (`public/og-default.png`) από το `public/logo.png` |
 
 ## Δομή
-- `app/` — σελίδες (αρχική, άρθρο, κατηγορία, αναζήτηση, ταυτότητα, επικοινωνία, offline, 404/σφάλμα), `sitemap.ts`, `robots.ts`, `manifest.ts`
+- `app/` — σελίδες (αρχική, άρθρο, κατηγορία, αναζήτηση, σχετικά, επικοινωνία, ταυτότητα, απόρρητο, όροι χρήσης, offline, 404/σφάλμα), `sitemap.ts`, `robots.ts`, `manifest.ts`
 - `components/` — header, footer, κάρτες άρθρων, share buttons, κ.λπ.
-- `lib/articles.ts` — demo δεδομένα άρθρων (χωρίς κείμενο)
-- `lib/conversations.ts` — δείγματα σχολίων και ψήφων ανά ανάρτηση
+- `lib/articles.ts` — οι ενότητες (κατηγορίες) του site
+- `lib/posts.ts` — οι αναρτήσεις που δημοσιεύονται από το `/admin`
 - `components/conversation/provider.tsx` — φόρτωση/αποθήκευση σχολίων και ψήφων στο Supabase (`supabase/comments.sql`)· χωρίς Supabase, δοκιμαστική λειτουργία μόνο στον browser (`lib/conversation-store.ts`)
-- `lib/site.ts` — όνομα brand και URL του site
-- `messages/el.json`, `messages/en.json` — **όλα τα κείμενα** του site (UI και άρθρα)
+- `lib/site.ts` — όνομα brand, URL, email επικοινωνίας και **στοιχεία εκδότη** (για την Ταυτότητα και τα νομικά κείμενα)
+- `messages/el.json`, `messages/en.json` — **όλα τα κείμενα** του site (UI και νομικά κείμενα)
 - `app/globals.css` — design tokens (χρώματα light/dark, γραμματοσειρές)
 
 ## Admin (`/admin`)
@@ -36,7 +36,6 @@ npm run dev        # http://localhost:3000
 - **Σχόλια:** τρέξε μία φορά το `supabase/comments.sql` στο SQL Editor. Τα σχόλια, τα «μου αρέσει» και οι ψήφοι αποθηκεύονται στη βάση και τα βλέπουν όλοι. Οι επισκέπτες δεν κάνουν λογαριασμό· κάθε browser έχει ένα τυχαίο κλειδί (η βάση κρατά μόνο το hash του) για να διαγράφει τα δικά του σχόλια. Οι διαχειριστές μπορούν να διαγράψουν οποιοδήποτε σχόλιο από τη σελίδα της ανάρτησης, και τα σχόλιά τους εμφανίζονται ως «Σύνταξη».
 - **Μία φορά:** τρέξε το `supabase/admin-upgrade.sql` στο SQL Editor. Προσθέτει τα πεδία «Ερώτημα προς το κοινό» και «Πού στέκεσαι;» και επιτρέπει τη διαγραφή αναρτήσεων/εικόνων.
 - Λίστα με φίλτρα και αναζήτηση, νέα ανάρτηση, επεξεργασία, δημοσίευση/απόσυρση, διαγραφή, ανέβασμα φωτογραφίας και προεπισκόπηση κειμένου.
-- Όσο η βάση δεν έχει δημοσιευμένες αναρτήσεις, το site δείχνει τα ενδεικτικά δείγματα.
 
 ## Branches & deployment
 | Branch | Ρόλος | Vercel |

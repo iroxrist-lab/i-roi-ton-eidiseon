@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import { useIsActive } from './nav-links';
 import { Logo } from './logo';
 import { LocaleSwitcher } from './locale-switcher';
+import { localeSwitchEnabled } from '@/i18n/config';
 
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
@@ -81,10 +82,12 @@ export function MobileMenu() {
                   </li>
                 ))}
               </ul>
-              <div className="flex items-center justify-between border-t border-line px-5 py-4 text-sm text-muted">
-                {t('header.language')}
-                <LocaleSwitcher />
-              </div>
+              {localeSwitchEnabled && (
+                <div className="flex items-center justify-between border-t border-line px-5 py-4 text-sm text-muted">
+                  {t('header.language')}
+                  <LocaleSwitcher />
+                </div>
+              )}
             </nav>
           </div>,
           document.body,

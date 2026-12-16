@@ -1,11 +1,34 @@
 // Brand constants (not translated — the brand name is the same in every language).
 export const site = {
-  name: 'Η Ροή των Ειδήσεων',
+  name: 'Η Ροή',
   shortName: 'Η Ροή',
-  wordmark: { primary: 'Η Ροή', secondary: 'των Ειδήσεων' },
   /** Public URL of the deployed site. Set NEXT_PUBLIC_SITE_URL in production. */
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
   brandColor: '#2e0a63',
+  /** The site's only social account. */
+  tiktok: { handle: '@iroi.media', url: 'https://www.tiktok.com/@iroi.media' },
+  /** Public contact address. Set NEXT_PUBLIC_CONTACT_EMAIL in production. */
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '',
 } as const;
+
+/**
+ * Publisher details for the Ταυτότητα (/identity), privacy and terms pages.
+ * Fill these in before launch; empty fields show as "to be added".
+ */
+export const publisher = {
+  /** Company or person that owns the site, e.g. "Ονοματεπώνυμο" or "Επωνυμία Ι.Κ.Ε.". */
+  owner: '',
+  representative: '',
+  editor: '',
+  address: '',
+  /** ΑΦΜ / ΔΟΥ */
+  vat: '',
+  phone: '',
+  /** Μητρώο Ηλεκτρονικού Τύπου registration number, once registered. */
+  registry: '',
+  hosting: 'Vercel Inc.',
+  /** Date the legal texts were last changed (YYYY-MM-DD). */
+  legalUpdated: '2026-12-16',
+};
 
 export const absoluteUrl = (path = '/') => `${site.url}${path.startsWith('/') ? path : `/${path}`}`;

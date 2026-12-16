@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "title": "Η Ροή των Ειδήσεων",
-    "titleTemplate": "%s | Η Ροή των Ειδήσεων",
-    "description": "Η Ροή των Ειδήσεων — news worth talking about. Read, take a stand and join the conversation."
+    "title": "Η Ροή",
+    "titleTemplate": "%s | Η Ροή",
+    "description": "Η Ροή — news worth talking about. Read, take a stand and join the conversation."
   },
   "common": {
-    "homeAria": "Η Ροή των Ειδήσεων — Home",
+    "homeAria": "Η Ροή — Home",
     "skipToContent": "Skip to content",
     "backHome": "Back to home",
     "all": "All",
@@ -47,31 +47,28 @@
     "outlet": "The outlet",
     "copyright": "© {year} {brand}. All rights reserved.",
     "motto": "Independent reporting · Original content",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "legal": "Legal",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "identity": "Masthead"
   },
   "home": {
-    "demoNotice": "The posts and comments in this first version are design samples, not real news.",
-    "postsCount": "{count, plural, =0 {No posts} one {# post} other {# posts}}"
+    "postsCount": "{count, plural, =0 {No posts} one {# post} other {# posts}}",
+    "empty": "No posts yet. Check back soon."
   },
   "article": {
     "breadcrumb": "Breadcrumb",
     "author": "Editorial team",
     "readingTime": "{minutes} min read",
     "related": "Join other conversations",
-    "demoNotice": "Sample post — not real news.",
-    "body": {
-      "p1": "This is sample content from the initial version of “Η Ροή των Ειδήσεων”. In normal operation, this is where the original text written and approved by the editorial team will appear.",
-      "h2": "The context of the story",
-      "p2": "Presenting a news story requires a clear distinction between confirmed facts, statements by those involved, and analysis. Each article will be able to include sources, an update date and author details.",
-      "p3": "This content is a placeholder and must be replaced before public release."
-    },
     "share": "Share",
     "copyLink": "Copy link",
     "copied": "Link copied",
-    "shareOn": "Share on {network}",
     "shareEmail": "Send by email",
     "moreIn": "More from: {name}",
-    "backToFeed": "Back to the feed"
+    "backToFeed": "Back to the feed",
+    "followTikTok": "Follow us on TikTok"
   },
   "category": {
     "eyebrow": "Category",
@@ -96,7 +93,7 @@
   "about": {
     "metaTitle": "About us",
     "eyebrow": "Identity",
-    "title": "Η Ροή των Ειδήσεων",
+    "title": "Η Ροή",
     "description": "An independent digital news project.",
     "p1": "The outlet aims to present original content with clarity, evidence and respect for the reader.",
     "p2": "This page contains initial copy and can be adapted once the editorial identity is finalised.",
@@ -120,7 +117,6 @@
     "eyebrow": "Contact",
     "title": "Contact",
     "description": "For suggestions, corrections or partnerships.",
-    "demoNotice": "Add the official contact email here before publishing the website.",
     "topics": {
       "corrections": {
         "title": "Corrections",
@@ -134,7 +130,9 @@
         "title": "Partnerships",
         "text": "For partnerships and business enquiries."
       }
-    }
+    },
+    "emailTitle": "Write to us",
+    "emailText": "We answer every message as soon as we can."
   },
   "offline": {
     "title": "No internet connection",
@@ -157,11 +155,9 @@
     "topics": "Topics",
     "allTopics": "Whole feed",
     "verified": "Verified account",
-    "handle": "@iroi",
     "comments": "{count, plural, =0 {Be the first to comment} one {# comment} other {# comments}}",
     "takeStance": "Take a stand",
     "readPost": "Open",
-    "topComment": "top comment",
     "hot": "Hot conversations",
     "howTitle": "How it works",
     "howRead": "Read",
@@ -315,48 +311,152 @@
       "generic": "Something went wrong. Try again."
     }
   },
-  "articles": {
-    "to-topio-tis-enimerosis": {
-      "title": "How the news landscape is changing in the digital age",
-      "summary": "A first look at the challenges, readers' new habits and the role of trustworthy journalism.",
-      "imageAlt": "Newspapers and print media",
-      "question": "Where do you get your news first — and why do you trust that source?",
-      "statement": "Social media has become most people’s main source of news."
+  "legal": {
+    "updated": "Last updated: {date}",
+    "notSet": "To be added",
+    "privacy": {
+      "metaTitle": "Privacy policy",
+      "eyebrow": "Legal",
+      "title": "Privacy policy",
+      "description": "What data we collect, why, and what rights you have.",
+      "sections": [
+        {
+          "title": "Who we are",
+          "body": [
+            "The data controller for {site} is {publisher}. For anything about your personal data, contact us at {email}."
+          ]
+        },
+        {
+          "title": "What we collect",
+          "body": [
+            "Comments: the name you enter, the comment text and the time it was posted. Comments are public.",
+            "Device identifier: a random code is stored in your browser, and on our servers only in hashed form. It lets you delete your own comments, counts your likes and votes once, and helps us limit spam. It does not identify you.",
+            "Preferences: your language (a cookie) and light/dark theme (local storage) stay on your device.",
+            "Newsroom accounts: the email address of editors who sign in to the admin.",
+            "Technical logs: our hosting providers briefly log details such as IP address and browser type, for security and operation."
+          ]
+        },
+        {
+          "title": "Cookies and tracking",
+          "body": [
+            "We use no advertising cookies and no third-party tracking cookies. We only use what the site needs to work."
+          ]
+        },
+        {
+          "title": "Why we process it",
+          "body": [
+            "To run the site and the conversation, to keep it secure and prevent abuse (legitimate interest, GDPR Art. 6(1)(f)), and to publish the comments you send us (GDPR Art. 6(1)(b) and (f))."
+          ]
+        },
+        {
+          "title": "Providers",
+          "body": [
+            "Data is hosted by Vercel Inc. (site hosting) and Supabase Inc. (database). Any transfer outside the European Economic Area is covered by the European Commission’s Standard Contractual Clauses."
+          ]
+        },
+        {
+          "title": "How long we keep it",
+          "body": [
+            "Comments stay until you or the newsroom delete them. Technical logs are deleted automatically by our providers after a short period."
+          ]
+        },
+        {
+          "title": "Your rights",
+          "body": [
+            "You have the right to access, correct, erase, restrict, object to and port your data. Write to us at {email}.",
+            "You can also lodge a complaint with the Hellenic Data Protection Authority (www.dpa.gr)."
+          ]
+        },
+        {
+          "title": "Children",
+          "body": [
+            "The site is not intended for children under 15, who should not post comments."
+          ]
+        },
+        {
+          "title": "Changes",
+          "body": [
+            "We may update this policy. The date of the last update is shown at the top of this page."
+          ]
+        }
+      ]
     },
-    "oikonomia-kai-kathimerinotita": {
-      "title": "Economy and everyday life: the factors shaping household choices",
-      "summary": "A sample story for the economy section.",
-      "imageAlt": "Financial charts",
-      "question": "Which change in the cost of living do you feel most in your daily life?",
-      "statement": "The cost of living is the most important issue for households today."
+    "terms": {
+      "metaTitle": "Terms of use",
+      "eyebrow": "Legal",
+      "title": "Terms of use",
+      "description": "The rules for using the site and taking part in the conversation.",
+      "sections": [
+        {
+          "title": "Acceptance",
+          "body": [
+            "By using {site} you accept these terms. If you do not agree, please do not use the site."
+          ]
+        },
+        {
+          "title": "Copyright",
+          "body": [
+            "Texts, images, the logo and the design belong to {publisher} or their owners and are protected by Greek Law 2121/1993.",
+            "You may quote short excerpts with credit and a link to the article. Any other republication needs our written permission."
+          ]
+        },
+        {
+          "title": "Comments",
+          "body": [
+            "Comments with hate speech, threats, defamation, advertising, spam or other people’s personal data are not allowed.",
+            "Whoever writes a comment is responsible for it. The newsroom may remove comments that break these terms without notice."
+          ]
+        },
+        {
+          "title": "Accuracy and corrections",
+          "body": [
+            "We work to keep our content accurate, but cannot guarantee it is always complete and up to date. If you spot a mistake, write to us at {email} and we will correct it."
+          ]
+        },
+        {
+          "title": "Links",
+          "body": [
+            "We are not responsible for the content of external websites we link to."
+          ]
+        },
+        {
+          "title": "Liability",
+          "body": [
+            "The site is provided “as is”. We are not liable for any loss arising from its use or from a temporary outage."
+          ]
+        },
+        {
+          "title": "Governing law",
+          "body": [
+            "These terms are governed by Greek law. The Greek courts have jurisdiction over any dispute."
+          ]
+        },
+        {
+          "title": "Changes",
+          "body": [
+            "We may update these terms. The date of the last update is shown at the top of this page."
+          ]
+        }
+      ]
     },
-    "technologia-kai-koinonia": {
-      "title": "Technology: the changes affecting everyday life",
-      "summary": "A sample story about technology and society.",
-      "imageAlt": "Electronic circuits",
-      "question": "Which technology has changed your life the most in recent years?",
-      "statement": "Technology makes our daily lives easier, not more stressful."
-    },
-    "diethneis-exelixeis": {
-      "title": "International developments and the new balance of power",
-      "summary": "A sample story on international affairs.",
-      "imageAlt": "Parliament building",
-      "question": "Which international development do you think will affect Greece the most?",
-      "statement": "International developments directly affect our daily lives."
-    },
-    "ellada-topikes-proteraiotites": {
-      "title": "Greece: issues at the centre of public debate",
-      "summary": "A sample story on Greek current affairs.",
-      "imageAlt": "Urban landscape in Greece",
-      "question": "Which local issue should be at the top of the agenda?",
-      "statement": "Local problems don’t get the attention they deserve."
-    },
-    "politiki-dimosios-dialogos": {
-      "title": "Politics and public debate: the key challenges",
-      "summary": "A sample story on political affairs.",
-      "imageAlt": "Newspapers on a table",
-      "question": "What would make public debate more meaningful?",
-      "statement": "Public debate has become more polarised than ever."
+    "identity": {
+      "metaTitle": "Masthead",
+      "eyebrow": "The outlet",
+      "title": "Masthead",
+      "description": "Details of the publisher and the newsroom.",
+      "fields": {
+        "title": "Title",
+        "owner": "Owner / Publisher",
+        "representative": "Legal representative",
+        "editor": "Editor-in-chief",
+        "address": "Registered address",
+        "vat": "VAT number / Tax office",
+        "phone": "Phone",
+        "email": "Email",
+        "website": "Website",
+        "hosting": "Hosting",
+        "registry": "Registry of Online Media"
+      }
     }
   }
 }
