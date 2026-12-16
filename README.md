@@ -1,66 +1,120 @@
 # Η Ροή
 
-Ελληνικό ειδησεογραφικό website-ροή συζητήσεων: κάθε ανάρτηση φέρνει ένα ερώτημα προς το κοινό, ψηφοφορία «Πού στέκεσαι;» και σχόλια με απαντήσεις. Χτισμένο σε **Next.js 15**, **Tailwind CSS v4** και **next-intl** (Ελληνικά / Αγγλικά), με PWA υποστήριξη.
+A Greek news site built around conversation. Each post can carry a question for readers and a "Where do you stand?" poll. Readers can comment and reply without creating an account.
 
-## Τοπική εκτέλεση
-Απαιτείται Node.js ≥ 20.9.
+**Production:** https://i-roi-ton-eidiseon.vercel.app
+**Staging:** https://i-roi-ton-eidiseon-staging.vercel.app
+**TikTok:** [@iroi.media](https://www.tiktok.com/@iroi.media)
+
+## Tech stack
+
+- [Next.js 15](https://nextjs.org) (App Router) and React 19
+- [Tailwind CSS v4](https://tailwindcss.com) with the Typography plugin
+- [next-intl](https://next-intl.dev) for translations (Greek, with English ready but turned off)
+- [Supabase](https://supabase.com) for the database, authentication and image storage
+- Hosted on [Vercel](https://vercel.com); installable as a PWA
+
+## Getting started
+
+Requires Node.js 20.9 or later.
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:3000
 ```
 
-| Script | Περιγραφή |
+### Environment variables
+
+| Variable | Purpose |
 | --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` / `npm start` | Production build / server |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript έλεγχος |
-| `npm run og` | Αναδημιουργία της εικόνας κοινοποίησης (`public/og-default.png`) από το `public/logo.png` |
+| `NEXT_PUBLIC_SITE_URL` | Public URL of the site, without a trailing slash. Used for canonical URLs, the sitemap and Open Graph. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Public contact address, shown on the contact, masthead and legal pages. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (Project Settings → API). |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key. Never use the service-role key in this app. |
 
-## Δομή
-- `app/` — σελίδες (αρχική, άρθρο, κατηγορία, αναζήτηση, σχετικά, επικοινωνία, ταυτότητα, απόρρητο, όροι χρήσης, offline, 404/σφάλμα), `sitemap.ts`, `robots.ts`, `manifest.ts`
-- `components/` — header, footer, κάρτες άρθρων, share buttons, κ.λπ.
-- `lib/articles.ts` — οι ενότητες (κατηγορίες) του site
-- `lib/posts.ts` — οι αναρτήσεις που δημοσιεύονται από το `/admin`
-- `components/conversation/provider.tsx` — φόρτωση/αποθήκευση σχολίων και ψήφων στο Supabase (`supabase/comments.sql`)· χωρίς Supabase, δοκιμαστική λειτουργία μόνο στον browser (`lib/conversation-store.ts`)
-- `lib/site.ts` — όνομα brand, URL, email επικοινωνίας και **στοιχεία εκδότη** (για την Ταυτότητα και τα νομικά κείμενα)
-- `messages/el.json`, `messages/en.json` — **όλα τα κείμενα** του site (UI και νομικά κείμενα)
-- `app/globals.css` — design tokens (χρώματα light/dark, γραμματοσειρές)
+Set the same variables in Vercel for the Production and Preview environments.
 
-## Admin (`/admin`)
-Γράφεις και διαχειρίζεσαι αναρτήσεις στο `/admin` (Supabase: πίνακες `articles`, `categories`, `profiles`, bucket `article-images`).
+### Scripts
 
-- **Ρυθμίσεις:** `NEXT_PUBLIC_SUPABASE_URL` και `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` στο `.env.local` (τοπικά) και στο Vercel.
-- **Πρόσβαση:** χρήστης στο Supabase → Authentication → Users, με `role = 'admin'` στον πίνακα `profiles`.
-- **Σχόλια:** τρέξε μία φορά το `supabase/comments.sql` στο SQL Editor. Τα σχόλια, τα «μου αρέσει» και οι ψήφοι αποθηκεύονται στη βάση και τα βλέπουν όλοι. Οι επισκέπτες δεν κάνουν λογαριασμό· κάθε browser έχει ένα τυχαίο κλειδί (η βάση κρατά μόνο το hash του) για να διαγράφει τα δικά του σχόλια. Οι διαχειριστές μπορούν να διαγράψουν οποιοδήποτε σχόλιο από τη σελίδα της ανάρτησης, και τα σχόλιά τους εμφανίζονται ως «Σύνταξη».
-- **Μία φορά:** τρέξε το `supabase/admin-upgrade.sql` στο SQL Editor. Προσθέτει τα πεδία «Ερώτημα προς το κοινό» και «Πού στέκεσαι;» και επιτρέπει τη διαγραφή αναρτήσεων/εικόνων.
-- Λίστα με φίλτρα και αναζήτηση, νέα ανάρτηση, επεξεργασία, δημοσίευση/απόσυρση, διαγραφή, ανέβασμα φωτογραφίας και προεπισκόπηση κειμένου.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` / `npm start` | Build and serve the production version |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run the TypeScript compiler without emitting files |
+| `npm run og` | Rebuild the default share image (`public/og-default.png`) from `public/logo.png` |
 
-## Branches & deployment
-| Branch | Ρόλος | Vercel |
+## Database setup
+
+Run these scripts once, in this order, in the Supabase SQL Editor:
+
+1. `supabase/schema.sql`: categories and articles tables, with public read access to published articles.
+2. `supabase/admin-upgrade.sql`: reader question and poll fields, plus delete permissions for admins.
+3. `supabase/comments.sql`: comments, likes and poll votes, with built-in rate limiting.
+4. `supabase/new-categories.sql`: the Lifestyle, Αστυνομικά and Social Media categories.
+
+To give someone access to the admin, create the user in Supabase (Authentication → Users). Then set `role = 'admin'` on their row in `public.profiles`.
+
+## Admin
+
+Editors manage posts at `/admin`. They can:
+
+- Create and edit posts with a cover image, summary, body, category, reader question and poll statement.
+- Publish, unpublish and delete posts, with filters and search.
+- Delete any comment from the post page. Their own comments are labelled as the newsroom.
+
+Readers don't sign in to comment. Each browser gets a random key, and the database stores only its hash. That key lets readers delete their own comments and limits spam.
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| `app/` | Routes: home, article, category, search, about, contact, masthead (`/identity`), privacy, terms, admin, offline and error pages, plus `sitemap.ts`, `robots.ts` and `manifest.ts` |
+| `components/` | UI components; `components/admin/` holds the admin panel, `components/conversation/` comments and polls |
+| `lib/posts.ts` | Loads published posts from Supabase |
+| `lib/articles.ts` | The site's sections (categories) |
+| `lib/site.ts` | Brand name, URLs, contact email, TikTok account and publisher details |
+| `messages/` | All site text, in `el.json` and `en.json` |
+| `app/globals.css` | Design tokens: light and dark colours, fonts |
+| `supabase/` | Database scripts |
+| `docs/LAUNCH-CHECKLIST.md` | Launch tasks by priority |
+
+## Translations
+
+Every piece of text is a key in `messages/*.json`, for example `t('home.empty')`. Keys are type-checked, so a missing key fails the build. Add new keys to both files.
+
+The site is Greek-only for now. To turn the language switch back on, set `localeSwitchEnabled = true` in `i18n/config.ts`.
+
+## Branches and deployment
+
+| Branch | Role | Deploys to |
 | --- | --- | --- |
-| `main` | **Production** | https://i-roi-ton-eidiseon.vercel.app |
-| `development` | **Staging** | Preview deployment του branch `development` |
-| `feature/*` | Νέες αλλαγές | Preview deployment ανά pull request |
+| `main` | Production | https://i-roi-ton-eidiseon.vercel.app |
+| `development` | Staging | https://i-roi-ton-eidiseon-staging.vercel.app |
+| `feature/*`, `fix/*` | Work in progress | A Vercel preview for each pull request |
 
-Ροή εργασίας:
-1. Νέο branch από το `development`: `git switch development && git pull && git switch -c feature/<όνομα>`.
-2. Pull request **προς το `development`** → έλεγχος στο staging.
-3. Όταν το staging είναι εντάξει: pull request **`development` → `main`** → production.
+Workflow:
 
-Μην κάνεις αλλαγές απευθείας στο `main`. Διορθώσεις έκτακτης ανάγκης: branch `hotfix/*` από το `main`, PR στο `main` και μετά merge του `main` πίσω στο `development`.
+1. Branch off `development`: `git switch development && git pull && git switch -c feature/<name>`.
+2. Open a pull request into `development` and check the change on staging.
+3. To release, open a pull request from `development` into `main`.
 
-## Μεταφράσεις
-Κάθε κείμενο είναι κλειδί στα `messages/*.json`, π.χ. `t('home.latest')`. Τα κλειδιά είναι type-safe: λάθος κλειδί = σφάλμα στο build. Πρόσθεσε κάθε νέο κλειδί **και στα δύο** αρχεία. Η γλώσσα αποθηκεύεται στο cookie `NEXT_LOCALE` (προεπιλογή: γλώσσα browser, αλλιώς Ελληνικά).
+Never commit directly to `main`. For urgent fixes, branch `hotfix/*` off `main`, merge it into `main`, then merge `main` back into `development`.
 
-## Πριν από δημόσια δημοσίευση
-- [ ] Όρισε `NEXT_PUBLIC_SITE_URL` (βλ. `.env.example`) — χρησιμοποιείται σε canonical URLs, sitemap, Open Graph.
-- [ ] Αντικατάστησε τα ενδεικτικά άρθρα με πραγματικό περιεχόμενο (ή σύνδεσε το Supabase, `supabase/schema.sql`).
-- [ ] Χρησιμοποίησε εικόνες για τις οποίες έχεις δικαίωμα χρήσης.
-- [ ] Πρόσθεσε email επικοινωνίας, πολιτική απορρήτου, όρους χρήσης και ρυθμίσεις cookies.
-- [ ] Πρόσθεσε αναφορά σχολίων από τους επισκέπτες και, αν χρειαστεί, CAPTCHA κατά του spam.
+Every pull request runs lint, typecheck and a production build in CI (`.github/workflows/ci.yml`).
 
-Ήδη έτοιμα: security headers, sitemap/robots, Open Graph & Twitter cards, NewsArticle structured data, σελίδες 404/σφάλματος, dark mode, PWA (ο service worker ενεργοποιείται μόνο σε production), CI (`.github/workflows/ci.yml`: lint, typecheck, build).
+## Already in place
 
-> Για να τρέξει το CI, κάνε commit και το `package-lock.json`.
+- Security headers, `robots.txt` and a sitemap
+- Open Graph and Twitter cards, and `NewsArticle` structured data
+- Dark mode
+- Error and 404 pages
+- PWA support (the service worker runs in production only)
+- Privacy policy, terms of use and masthead pages
+
+See [docs/LAUNCH-CHECKLIST.md](docs/LAUNCH-CHECKLIST.md) for what is left before launch.
+
+## License
+
+Copyright © 2026 Η Ροή. All rights reserved. The source code is public for reference only. You may not copy, modify or redistribute it without written permission.
