@@ -6,6 +6,7 @@ import { SectionNav } from './nav-links';
 import { ThemeToggle } from './theme-toggle';
 import { MobileMenu } from './mobile-menu';
 import { LocaleSwitcher } from './locale-switcher';
+import { localeSwitchEnabled } from '@/i18n/config';
 
 export function SiteHeader() {
   const t = useTranslations('header');
@@ -18,7 +19,7 @@ export function SiteHeader() {
             <Search className="size-5" />
           </Link>
           <div className="mr-1 hidden sm:block">
-            <LocaleSwitcher />
+            {localeSwitchEnabled && <LocaleSwitcher />}
           </div>
           <ThemeToggle />
           <MobileMenu />

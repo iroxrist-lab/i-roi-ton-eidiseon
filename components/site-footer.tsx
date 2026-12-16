@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { categorySlugs } from '@/lib/articles';
 import { site } from '@/lib/site';
 import { Logo } from './logo';
+import { TikTokIcon } from './tiktok-icon';
 
 const linkClass = 'text-white/60 transition-colors hover:text-white';
 
@@ -15,6 +16,9 @@ export function SiteFooter() {
         <div className="max-w-sm">
           <Logo tone="inverse" />
           <p className="mt-5 text-sm leading-relaxed">{t('footer.about')}</p>
+          <a href={site.tiktok.url} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white/80 transition-colors hover:text-white">
+            <TikTokIcon /> {site.tiktok.handle}
+          </a>
         </div>
         <div>
           <h2 className="text-xs font-semibold tracking-[0.14em] text-white uppercase">{t('footer.sections')}</h2>
@@ -38,6 +42,11 @@ export function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col gap-4 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>{t('footer.copyright', { year: new Date().getFullYear(), brand: site.name })}</p>
+          <nav aria-label={t('footer.legal')} className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/identity" className={linkClass}>{t('footer.identity')}</Link>
+            <Link href="/privacy" className={linkClass}>{t('footer.privacy')}</Link>
+            <Link href="/terms" className={linkClass}>{t('footer.terms')}</Link>
+          </nav>
           <a href="#top" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
             {t('footer.backToTop')} <ArrowUp className="size-3.5" />
           </a>

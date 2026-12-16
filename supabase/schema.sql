@@ -1,4 +1,4 @@
--- Initial schema for Η Ροή των Ειδήσεων
+-- Initial schema for Η Ροή
 create extension if not exists pgcrypto;
 
 create table public.categories (
