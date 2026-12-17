@@ -3,6 +3,9 @@ import { getPosts } from '@/lib/posts';
 import { PostCard } from '@/components/post-card';
 import { FeedLayout, HotConversations, HowItWorks } from '@/components/feed-sidebar';
 
+// Posts can be published from /admin at any time, so always load the latest.
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
   const [t, posts] = await Promise.all([getTranslations(), getPosts()]);
 

@@ -11,6 +11,9 @@ import { FeedLayout } from '@/components/feed-sidebar';
 
 type Props = { params: Promise<{ slug: string }> };
 
+// Posts can be published from /admin at any time, so always load the latest.
+export const dynamic = 'force-dynamic';
+
 export function generateStaticParams() {
   return categorySlugs.map((slug) => ({ slug }));
 }
