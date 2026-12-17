@@ -82,6 +82,8 @@ The editor checks every article before it is published or submitted: a title of 
 
 Lost phone: in Supabase → Authentication → Users, open the user and delete their MFA factor. At their next sign-in they scan a new QR code.
 
+To let one account sign in with a password only, add it to `public.mfa_exemptions` from the SQL Editor (see the top of `supabase/admin-mfa.sql`). The site can't read or change that list.
+
 Readers don't sign in to comment. Each browser gets a random key, and the database stores only its hash. That key lets readers delete their own comments and limits spam.
 
 ## Project structure
