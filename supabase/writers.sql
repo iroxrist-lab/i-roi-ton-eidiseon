@@ -42,11 +42,11 @@ begin
   end if;
 end $$;
 
--- 3. True for signed-in writers who passed two-factor login.
+-- 3. True for signed-in writers who passed two-factor login (or are exempt, see admin-mfa.sql).
 create or replace function public.roi_is_writer() returns boolean
 language plpgsql stable security definer set search_path = public as $$
 begin
-  if auth.uid() is null or coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
+  if not public.roi_session_ok() then
     return false;
   end if;
   return exists (select 1 from public.profiles where id = auth.uid() and role = 'writer');
