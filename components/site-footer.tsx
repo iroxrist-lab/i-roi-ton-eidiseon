@@ -5,6 +5,7 @@ import { categorySlugs } from '@/lib/articles';
 import { site } from '@/lib/site';
 import { Logo } from './logo';
 import { TikTokIcon } from './tiktok-icon';
+import { CookieSettingsButton } from './analytics';
 
 const linkClass = 'text-white/60 transition-colors hover:text-white';
 
@@ -46,6 +47,7 @@ export function SiteFooter() {
             <Link href="/identity" className={linkClass}>{t('footer.identity')}</Link>
             <Link href="/privacy" className={linkClass}>{t('footer.privacy')}</Link>
             <Link href="/terms" className={linkClass}>{t('footer.terms')}</Link>
+            <CookieSettingsButton className={`cursor-pointer ${linkClass}`} />
           </nav>
           <a href="#top" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
             {t('footer.backToTop')} <ArrowUp className="size-3.5" />

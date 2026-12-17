@@ -6,6 +6,7 @@ import './globals.css';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteChrome } from '@/components/site-chrome';
+import { Analytics } from '@/components/analytics';
 import { ServiceWorkerRegister } from '@/components/service-worker-register';
 import { site } from '@/lib/site';
 
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <SiteChrome>
             <SiteFooter />
           </SiteChrome>
+          <Analytics />
         </NextIntlClientProvider>
       </body>
     </html>
