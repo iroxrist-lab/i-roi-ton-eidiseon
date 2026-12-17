@@ -28,6 +28,8 @@ export type Post = {
   statement: string | null;
   /** Comments stored in the database. */
   commentCount: number;
+  /** The writer's name, if the post has one. */
+  author: string | null;
 };
 
 function fromAdmin(a: PublicArticle, defaultQuestion: string): Post {
@@ -48,6 +50,7 @@ function fromAdmin(a: PublicArticle, defaultQuestion: string): Post {
     question: a.question?.trim() || defaultQuestion,
     statement: a.statement?.trim() || null,
     commentCount: 0,
+    author: a.author_name?.trim() || null,
   };
 }
 

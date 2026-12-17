@@ -221,47 +221,56 @@
     "viewSite": "Open the site",
     "nav": {
       "posts": "Posts",
-      "new": "New post"
+      "new": "New post",
+      "myPosts": "My articles",
+      "team": "Team"
     },
     "login": {
-      "title": "Admin sign-in",
-      "text": "Sign in to write and manage posts.",
+      "title": "Sign in",
+      "text": "Sign in to write and manage articles.",
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
       "invalid": "Wrong email or password."
     },
     "noAccess": {
-      "title": "You don’t have admin rights",
-      "text": "The account {email} is signed in but isn’t an admin. Ask an admin to set role = admin in profiles."
+      "title": "No access",
+      "text": "The account {email} signed in, but it isn't a writer or admin. Ask an admin to add you to the Team."
     },
     "dashboard": {
       "subtitle": "Write, publish and manage the posts in the feed.",
       "search": "Search titles…",
       "empty": "No posts yet.",
       "noMatches": "No posts match.",
-      "noCategory": "No category"
+      "noCategory": "No category",
+      "subtitleWriter": "Write articles and submit them for approval. An admin publishes them."
     },
     "filter": {
       "label": "Status filter",
       "all": "All",
       "published": "Published",
-      "draft": "Drafts"
+      "draft": "Drafts",
+      "review": "For approval"
     },
     "actions": {
       "view": "View on site",
       "edit": "Edit",
       "publish": "Publish",
       "unpublish": "Unpublish",
-      "delete": "Delete"
+      "delete": "Delete",
+      "approve": "Approve and publish"
     },
     "confirmDelete": "Permanently delete the post “{title}”?",
     "notice": {
       "published": "The post is published.",
       "unpublished": "The post was unpublished and is now a draft.",
       "deleted": "The post was deleted.",
-      "savedPublished": "Saved and published.",
-      "savedDraft": "Saved as a draft."
+      "saved": {
+        "draft": "Saved as a draft.",
+        "review": "Submitted for approval. It goes live once an admin approves it.",
+        "published": "Saved and published."
+      },
+      "incomplete": "“{title}” isn't complete. Open it to see what's missing."
     },
     "editor": {
       "back": "All posts",
@@ -276,7 +285,7 @@
       "slug": "Address (URL)",
       "slugHint": "Made from the title automatically. Latin letters, numbers and hyphens only.",
       "excerpt": "Summary",
-      "excerptHint": "Shown under the title in the feed and when shared.",
+      "excerptHint": "{min}–{max} characters, one or two full sentences. Shown under the title in the feed and when shared.",
       "content": "Text",
       "write": "Write",
       "preview": "Preview",
@@ -294,21 +303,118 @@
       "questionHint": "Opens the conversation under the post. If left empty, a general question is used.",
       "statement": "Statement for “Where do you stand?”",
       "statementHint": "A position the audience agrees or disagrees with. If left empty, there’s no poll.",
-      "extrasMissing": "To turn these fields on, run supabase/admin-upgrade.sql once in Supabase’s SQL Editor."
+      "extrasMissing": "To turn these fields on, run supabase/admin-upgrade.sql once in Supabase’s SQL Editor.",
+      "titleHint": "{min}–{max} characters, no full stop at the end and not all in capitals.",
+      "words": "{count, plural, one {# word} other {# words}} · at least {min}",
+      "submit": "Submit for approval",
+      "updateSubmission": "Update submission",
+      "approve": "Approve and publish",
+      "sendBack": "Return to draft",
+      "backToDraft": "Withdraw to draft",
+      "publishedLocked": "This article is published. Only admins can change it.",
+      "inReview": "This article is waiting for approval. You can still edit it.",
+      "author": "Writer",
+      "authorLabel": "Name on the article",
+      "authorHint": "Shown on the article. For agency copy, enter e.g. “ΑΠΕ-ΜΠΕ”.",
+      "authorHintWriter": "Your name, as an admin set it on the Team page.",
+      "authorNoName": "No name is set for you yet. Ask an admin to add it on the Team page.",
+      "authorMissing": "To show the writer's name, run supabase/writers.sql once in the Supabase SQL Editor."
     },
     "errors": {
-      "title": "Enter a title.",
-      "excerpt": "Enter a summary.",
-      "content": "Write the post’s text.",
-      "slug": "The address can only contain lowercase Latin letters, numbers and hyphens.",
       "slugTaken": "Another post already uses this address. Change it.",
-      "tooLong": "A field is over its character limit.",
       "imageType": "Choose a JPG, PNG, WebP, AVIF or GIF image.",
       "imageSize": "The image must be 5 MB or smaller.",
       "upload": "The photo didn’t upload.",
       "notAllowed": "The database didn’t allow the change. Check that your account is an admin.",
       "deleteNotAllowed": "The database didn’t allow the delete. Run supabase/admin-upgrade.sql in Supabase and try again.",
       "generic": "Something went wrong. Try again."
+    },
+    "mfa": {
+      "title": "Verification code",
+      "text": "Open the authenticator app on your phone and enter the 6-digit code for Η Ροή.",
+      "setupTitle": "Set up two-step login",
+      "setupText": "To keep the site safe, admins sign in with a code from their phone. Scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy) and enter the 6-digit code it shows.",
+      "qrAlt": "QR code for the authenticator app",
+      "manual": "Can't scan it? Enter this key in the app:",
+      "code": "6-digit code",
+      "submit": "Verify",
+      "invalid": "Wrong or expired code. Try the next one.",
+      "error": "Setup didn't start. Refresh the page.",
+      "cancel": "Sign out"
+    },
+    "roles": {
+      "admin": "Admin",
+      "writer": "Writer"
+    },
+    "status": {
+      "draft": "Draft",
+      "review": "For approval",
+      "published": "Published"
+    },
+    "check": {
+      "heading": "Before publishing",
+      "ready": "Ready to publish",
+      "title": "Title",
+      "excerpt": "Summary",
+      "content": "Text",
+      "author": "Writer's name",
+      "category": "Category",
+      "image": "Main photo"
+    },
+    "validation": {
+      "fixFields": "Fix the marked fields.",
+      "titleRequired": "Enter a title.",
+      "titleTooShort": "The title needs at least {min} characters.",
+      "titleTooLong": "The title must be {max} characters or fewer.",
+      "titlePeriod": "Remove the full stop at the end of the title.",
+      "titleCaps": "Don't write the whole title in capitals.",
+      "slug": "The address can only contain lowercase Latin letters, numbers and hyphens.",
+      "excerptRequired": "Enter a summary.",
+      "excerptTooShort": "The summary needs at least {min} characters.",
+      "excerptTooLong": "The summary must be {max} characters or fewer.",
+      "excerptSameAsTitle": "The summary shouldn't repeat the title.",
+      "excerptSentence": "End the summary with a full stop, question mark or exclamation mark.",
+      "excerptCaps": "Don't write the whole summary in capitals.",
+      "contentRequired": "Enter the article text.",
+      "contentTooShort": "The text needs at least {min} words (now {count}).",
+      "categoryRequired": "Choose a category.",
+      "imageRequired": "Add a main photo.",
+      "authorRequired": "Enter the writer's name.",
+      "authorTooLong": "The name must be {max} characters or fewer.",
+      "tooLong": "{max} characters or fewer."
+    },
+    "team": {
+      "title": "Team",
+      "subtitle": "Writers write articles and submit them for approval. Admins approve and publish them and manage the team. Everyone signs in with a code from their phone.",
+      "members": "Members",
+      "empty": "No members yet.",
+      "missing": "To turn on the Team page, run supabase/writers.sql once in the Supabase SQL Editor.",
+      "adminsOnly": "Only admins can see the Team page.",
+      "name": "Name on articles",
+      "namePlaceholder": "e.g. Maria Papadopoulou",
+      "nameHint": "Shown as the writer on their articles.",
+      "email": "Account email",
+      "role": "Role",
+      "writerHint": "Writes and submits articles; can't publish.",
+      "adminHint": "Publishes, deletes and manages the team.",
+      "add": "Add a member",
+      "addSubmit": "Add",
+      "accountHint": "The account must already exist: create it in Supabase → Authentication → Add user. At their first sign-in they set up the code on their phone.",
+      "save": "Save",
+      "remove": "Remove",
+      "confirmRemove": "Remove {email} from the team? They will no longer be able to sign in to the admin.",
+      "lastSeen": "last sign-in: {date}",
+      "never": "never",
+      "you": "you",
+      "notice": {
+        "saved": "Saved: {email}.",
+        "removed": "{email} was removed from the team."
+      },
+      "errors": {
+        "noAccount": "There's no account with this email. Create it first in Supabase → Authentication → Add user.",
+        "ownRole": "You can't change your own role.",
+        "nameTooLong": "The name must be 80 characters or fewer."
+      }
     }
   },
   "legal": {

@@ -1,19 +1,21 @@
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
-import { ExternalLink, Loader2, LogOut, ShieldAlert } from 'lucide-react';
+import { ExternalLink, KeyRound, Loader2, LogOut, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
+import type { Role } from './data';
 import { LogoMark } from '@/components/logo';
+import { ThemeToggle } from '@/components/theme-toggle';
 
-type Session = { supabase: SupabaseClient; user: User };
+type Session = { supabase: SupabaseClient; user: User; role: Role; /** Name shown on the writer's articles. */ displayName: string };
 const SessionContext = createContext<Session | null>(null);
 
-/** The signed-in admin's Supabase client. Only available inside <AdminGate>. */
+/** The signed-in admin's or writer's session. Only available inside <AdminGate>. */
 export function useAdmin() {
   const session = useContext(SessionContext);
   if (!session) throw new Error('useAdmin must be used inside <AdminGate>');
@@ -23,9 +25,18 @@ export function useAdmin() {
 export const inputClass =
   'w-full rounded-xl border border-line bg-canvas px-3.5 text-[0.95rem] outline-none transition placeholder:text-faint focus:border-accent focus:ring-4 focus:ring-accent/15 disabled:opacity-60';
 
-type State = { status: 'loading' } | { status: 'signedOut' } | { status: 'noAccess'; user: User } | { status: 'admin'; user: User };
+type State =
+  | { status: 'loading' }
+  | { status: 'signedOut' }
+  | { status: 'noAccess'; user: User }
+  /** Admin or writer who still has to set up (enroll) or enter (verify) the authenticator-app code. */
+  | { status: 'mfa'; user: User; factorId: string | null }
+  | { status: 'ready'; user: User; role: Role; displayName: string };
 
-/** Shows the login form, a no-access screen, or the admin pages for users whose profile role is "admin". */
+/**
+ * Shows the login form, a no-access screen, or the admin pages for users whose profile role is "admin" or "writer".
+ * Both also need two-factor login (an authenticator-app code); the database refuses their changes without it.
+ */
 export function AdminGate({ children }: { children: React.ReactNode }) {
   const t = useTranslations('admin');
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
@@ -35,13 +46,20 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
     let alive = true;
     async function resolve(user: User | null) {
       if (!user) return alive && setState({ status: 'signedOut' });
-      const { data } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-      if (alive) setState(data?.role === 'admin' ? { status: 'admin', user } : { status: 'noAccess', user });
+      // '*' so this still works before writers.sql adds display_name.
+      const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      const role = data?.role === 'admin' || data?.role === 'writer' ? (data.role as Role) : null;
+      if (!role) return alive && setState({ status: 'noAccess', user });
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal?.currentLevel === 'aal2') return alive && setState({ status: 'ready', user, role, displayName: (data?.display_name as string | null)?.trim() ?? '' });
+      const { data: factors } = await supabase.auth.mfa.listFactors();
+      const verified = factors?.totp.find((f) => f.status === 'verified');
+      if (alive) setState({ status: 'mfa', user, factorId: verified?.id ?? null });
     }
     supabase.auth.getSession().then(({ data }) => resolve(data.session?.user ?? null));
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') setState({ status: 'signedOut' });
-      else if (event === 'SIGNED_IN') resolve(session?.user ?? null);
+      else if (event === 'SIGNED_IN' || event === 'MFA_CHALLENGE_VERIFIED') resolve(session?.user ?? null);
     });
     return () => {
       alive = false;
@@ -60,6 +78,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
     );
   }
   if (state.status === 'signedOut') return <LoginCard supabase={supabase} />;
+  if (state.status === 'mfa') return <MfaCard supabase={supabase} factorId={state.factorId} onSignOut={signOut} />;
   if (state.status === 'noAccess') {
     return (
       <Card>
@@ -76,22 +95,23 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <SessionContext.Provider value={{ supabase, user: state.user }}>
-      <AdminBar email={state.user.email ?? ''} onSignOut={signOut} />
+    <SessionContext.Provider value={{ supabase, user: state.user, role: state.role, displayName: state.displayName }}>
+      <AdminBar email={state.user.email ?? ''} role={state.role} onSignOut={signOut} />
       <div className="container-page max-w-5xl py-8 sm:py-10">{children}</div>
     </SessionContext.Provider>
   );
 }
 
-function AdminBar({ email, onSignOut }: { email: string; onSignOut: () => void }) {
+function AdminBar({ email, role, onSignOut }: { email: string; role: Role; onSignOut: () => void }) {
   const t = useTranslations('admin');
   const pathname = usePathname();
   const tabs = [
-    { href: '/admin', label: t('nav.posts'), active: pathname === '/admin' || pathname.startsWith('/admin/edit') },
+    { href: '/admin', label: role === 'writer' ? t('nav.myPosts') : t('nav.posts'), active: pathname === '/admin' || pathname.startsWith('/admin/edit') },
     { href: '/admin/new', label: t('nav.new'), active: pathname === '/admin/new' },
+    ...(role === 'admin' ? [{ href: '/admin/team', label: t('nav.team'), active: pathname === '/admin/team' }] : []),
   ];
   return (
-    <div className="border-b border-line bg-surface">
+    <div className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
       <div className="container-page flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 py-3">
         <Link href="/admin" className="flex items-center gap-2 text-sm font-bold">
           <LogoMark className="size-7" /> {t('title')}
@@ -110,6 +130,8 @@ function AdminBar({ email, onSignOut }: { email: string; onSignOut: () => void }
         </nav>
         <div className="ml-auto flex items-center gap-1 text-sm">
           <span className="hidden truncate text-faint sm:inline">{email}</span>
+          <span className="mr-1 hidden rounded-full bg-subtle px-2 py-0.5 text-[0.7rem] font-bold text-muted sm:inline">{t(`roles.${role}`)}</span>
+          <ThemeToggle />
           <Link href="/" target="_blank" className="icon-btn" aria-label={t('viewSite')} title={t('viewSite')}>
             <ExternalLink className="size-4" />
           </Link>
@@ -172,6 +194,99 @@ function LoginCard({ supabase }: { supabase: SupabaseClient }) {
           {busy && <Loader2 className="size-4 animate-spin" />} {t('login.submit')}
         </button>
       </form>
+    </Card>
+  );
+}
+
+/** Two-factor step: first time, scan a QR code and confirm a code; afterwards, enter the code at each login. */
+function MfaCard({ supabase, factorId, onSignOut }: { supabase: SupabaseClient; factorId: string | null; onSignOut: () => void }) {
+  const t = useTranslations('admin.mfa');
+  const enrolling = factorId === null;
+  const [setup, setSetup] = useState<{ id: string; qr: string; secret: string } | null>(null);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (!enrolling || started.current) return;
+    started.current = true;
+    (async () => {
+      // Remove setups that were started but never confirmed, so a fresh QR code can be made.
+      const { data: factors } = await supabase.auth.mfa.listFactors();
+      for (const f of factors?.all ?? []) {
+        if (f.status === 'unverified') await supabase.auth.mfa.unenroll({ factorId: f.id });
+      }
+      const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: 'Η Ροή' });
+      if (error || !data) setError(error?.message ?? t('error'));
+      else setSetup({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
+    })();
+  }, [enrolling, supabase, t]);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const id = factorId ?? setup?.id;
+    if (!id) return;
+    setBusy(true);
+    setError('');
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: id, code: code.trim() });
+    // On success onAuthStateChange (MFA_CHALLENGE_VERIFIED) takes over.
+    if (error) {
+      setError(error.code === 'mfa_verification_failed' ? t('invalid') : error.message);
+      setCode('');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card>
+      <span className="grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent">
+        <KeyRound className="size-6" />
+      </span>
+      <h1 className="headline mt-5 text-2xl">{enrolling ? t('setupTitle') : t('title')}</h1>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted">{enrolling ? t('setupText') : t('text')}</p>
+      {enrolling && (
+        <div className="mt-5 flex flex-col items-center gap-3">
+          {setup ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- data: URL from Supabase */}
+              <img src={setup.qr} alt={t('qrAlt')} width={176} height={176} className="size-44 rounded-xl border border-line bg-white p-2" />
+              <p className="text-center text-xs text-muted">
+                {t('manual')}
+                <code className="mt-1 block select-all break-all rounded bg-subtle px-2 py-1 font-mono text-[0.8rem] text-ink">{setup.secret}</code>
+              </p>
+            </>
+          ) : (
+            !error && <Loader2 className="size-6 animate-spin text-muted" />
+          )}
+        </div>
+      )}
+      <form onSubmit={submit} className="mt-6 space-y-4">
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium">{t('code')}</span>
+          <input
+            required
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+            className={clsx(inputClass, 'h-11 text-center font-mono text-lg tracking-[0.4em]')}
+          />
+        </label>
+        {error && (
+          <p role="alert" className="rounded-xl bg-accent-soft px-3.5 py-2.5 text-sm font-medium text-accent">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={busy || code.length !== 6 || (enrolling && !setup)} className="btn-primary w-full disabled:opacity-60">
+          {busy && <Loader2 className="size-4 animate-spin" />} {t('submit')}
+        </button>
+      </form>
+      <button type="button" onClick={onSignOut} className="mt-4 w-full text-center text-sm text-muted hover:text-ink">
+        {t('cancel')}
+      </button>
     </Card>
   );
 }
