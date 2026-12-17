@@ -42,11 +42,15 @@ alter table public.comments enable row level security;
 alter table public.comment_likes enable row level security;
 alter table public.stance_votes enable row level security;
 
--- True for signed-in admins (profiles.role = 'admin'); false if there is no profiles table.
+-- True for signed-in admins (profiles.role = 'admin') who passed two-factor login; false if there is no profiles table.
 create or replace function public.roi_is_admin() returns boolean
 language plpgsql stable security definer set search_path = public as $$
 begin
   if auth.uid() is null or to_regclass('public.profiles') is null then
+    return false;
+  end if;
+  -- Admin rights only count after two-factor login (see admin-mfa.sql).
+  if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
     return false;
   end if;
   return exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');

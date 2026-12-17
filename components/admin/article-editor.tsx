@@ -4,28 +4,43 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { clsx } from 'clsx';
-import { ArrowLeft, ExternalLink, ImagePlus, Info, Loader2, MessageCircle, Trash2, Vote, X } from 'lucide-react';
+import { ArrowLeft, Check, Circle, ExternalLink, ImagePlus, Info, Loader2, Lock, MessageCircle, PenLine, Trash2, Vote, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { SLUG_PATTERN, slugify } from '@/lib/slugify';
+import { slugify } from '@/lib/slugify';
 import { useAdmin, inputClass } from './admin-gate';
 import { BUCKET, IMAGE_TYPES, MAX_IMAGE_BYTES, loadArticles, removeImage, type AdminArticle, type Category, type Status } from './data';
 import { StatusBadge } from './status-badge';
-
-const LIMITS = { title: 180, excerpt: 300, question: 200, statement: 200 };
+import { FIELD_ORDER, LIMITS, tidyLine, tidyText, validate, wordCount, type Field as FieldName, type Problem, type Problems } from './validation';
 const NO_ID = '00000000-0000-0000-0000-000000000000';
 
-function Field({ label, hint, count, max, children }: { label: string; hint?: string; count?: number; max?: number; children: React.ReactNode }) {
+type FieldProps = { label: string; hint?: string; count?: number; min?: number; max?: number; error?: string; children: React.ReactNode };
+
+/** A labelled field with an optional counter (red outside min–max) and its problem, if any. */
+function Field({ label, hint, count, min, max, error, children }: FieldProps) {
+  const outside = count !== undefined && ((max !== undefined && count > max) || (min !== undefined && count > 0 && count < min));
   return (
     <label className="block">
       <span className="mb-1.5 flex items-baseline justify-between gap-3 text-sm font-medium">
         {label}
-        {max !== undefined && <span className={clsx('text-xs tabular-nums', (count ?? 0) > max ? 'text-accent' : 'text-faint')}>{count ?? 0}/{max}</span>}
+        {max !== undefined && (
+          <span className={clsx('text-xs tabular-nums', outside ? 'text-accent' : 'text-faint')}>
+            {count ?? 0}/{max}
+          </span>
+        )}
       </span>
       {children}
-      {hint && <span className="mt-1.5 block text-xs leading-relaxed text-faint">{hint}</span>}
+      {error ? (
+        <span role="alert" className="mt-1.5 block text-xs font-medium leading-relaxed text-accent">
+          {error}
+        </span>
+      ) : (
+        hint && <span className="mt-1.5 block text-xs leading-relaxed text-faint">{hint}</span>
+      )}
     </label>
   );
 }
+
+const invalid = (error?: string) => (error ? 'border-accent ring-4 ring-accent/10' : '');
 
 function Panel({ title, icon, children }: { title: string; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -42,7 +57,8 @@ function Panel({ title, icon, children }: { title: string; icon?: React.ReactNod
 export function ArticleEditor({ id }: { id?: string }) {
   const t = useTranslations('admin');
   const router = useRouter();
-  const { supabase, user } = useAdmin();
+  const { supabase, user, role, displayName } = useAdmin();
+  const isAdmin = role === 'admin';
   const fileInput = useRef<HTMLInputElement>(null);
 
   const [loaded, setLoaded] = useState(false);
@@ -50,6 +66,7 @@ export function ArticleEditor({ id }: { id?: string }) {
   const [original, setOriginal] = useState<AdminArticle | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [hasExtras, setHasExtras] = useState(false);
+  const [hasAuthor, setHasAuthor] = useState(false);
 
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
@@ -59,6 +76,9 @@ export function ArticleEditor({ id }: { id?: string }) {
   const [categoryId, setCategoryId] = useState('');
   const [question, setQuestion] = useState('');
   const [statement, setStatement] = useState('');
+  const [author, setAuthor] = useState('');
+  /** Set by the last save attempt: which rules to show under the fields. */
+  const [attempt, setAttempt] = useState<'draft' | 'complete' | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [tab, setTab] = useState<'write' | 'preview'>('write');
@@ -71,12 +91,23 @@ export function ArticleEditor({ id }: { id?: string }) {
   useEffect(() => () => void (filePreview && URL.revokeObjectURL(filePreview)), [filePreview]);
   const preview = filePreview ?? imageUrl;
 
+  // Writers always sign with the name an admin set for them; admins can credit anyone (e.g. an agency).
+  const byline = isAdmin ? author : original?.author_name || displayName;
+  const draft = { title, slug, excerpt, content, categoryId, hasImage: Boolean(preview), author: byline, authorEnabled: hasAuthor, question, statement };
+  const checklist = validate(draft, true);
+  const shown: Problems = attempt ? validate(draft, attempt === 'complete') : {};
+  const tv = useTranslations('admin.validation');
+  const msg = (p?: Problem) => (p ? tv(p.key as never, p.values as never) : undefined);
+  const locked = !isAdmin && original?.status === 'published';
+
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [{ rows, hasExtras }, cats] = await Promise.all([loadArticles(supabase, id ?? NO_ID), supabase.from('categories').select('id,name,slug').order('name')]);
+      const [{ rows, hasExtras, hasAuthor }, cats] = await Promise.all([loadArticles(supabase, id ?? NO_ID), supabase.from('categories').select('id,name,slug').order('name')]);
       if (!alive) return;
       setHasExtras(hasExtras);
+      setHasAuthor(hasAuthor);
+      setAuthor(displayName);
       setCategories((cats.data ?? []) as Category[]);
       const a = rows[0];
       if (id && !a) setNotFound(true);
@@ -91,13 +122,14 @@ export function ArticleEditor({ id }: { id?: string }) {
         setQuestion(a.question ?? '');
         setStatement(a.statement ?? '');
         setImageUrl(a.cover_image_url);
+        setAuthor(a.author_name ?? '');
       }
       setLoaded(true);
     })();
     return () => {
       alive = false;
     };
-  }, [supabase, id]);
+  }, [supabase, id, displayName]);
 
   // Warn before leaving with unsaved changes.
   useEffect(() => {
@@ -106,6 +138,19 @@ export function ArticleEditor({ id }: { id?: string }) {
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
+
+  // Ctrl/Cmd + S saves a draft.
+  const saveRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const change =
     <T,>(set: (v: T) => void) =>
@@ -135,12 +180,16 @@ export function ArticleEditor({ id }: { id?: string }) {
 
   async function save(status: Status) {
     setError('');
+    const complete = status !== 'draft';
+    const problems = validate(draft, complete);
+    const first = FIELD_ORDER.find((f) => problems[f]);
+    if (first) {
+      setAttempt(complete ? 'complete' : 'draft');
+      setError(t('validation.fixFields'));
+      document.getElementById(`field-${first}`)?.focus();
+      return;
+    }
     const finalSlug = slug.trim() || slugify(title);
-    if (!title.trim()) return setError(t('errors.title'));
-    if (!excerpt.trim()) return setError(t('errors.excerpt'));
-    if (!content.trim()) return setError(t('errors.content'));
-    if (!SLUG_PATTERN.test(finalSlug)) return setError(t('errors.slug'));
-    if (title.length > LIMITS.title || excerpt.length > LIMITS.excerpt || question.length > LIMITS.question || statement.length > LIMITS.statement) return setError(t('errors.tooLong'));
 
     setSaving(status);
     try {
@@ -157,10 +206,10 @@ export function ArticleEditor({ id }: { id?: string }) {
       }
 
       const record: Record<string, unknown> = {
-        title: title.trim(),
+        title: tidyLine(title),
         slug: finalSlug,
-        excerpt: excerpt.trim(),
-        content: content.trim(),
+        excerpt: tidyLine(excerpt),
+        content: tidyText(content),
         cover_image_url: cover,
         category_id: categoryId || null,
         status,
@@ -169,9 +218,10 @@ export function ArticleEditor({ id }: { id?: string }) {
         updated_at: new Date().toISOString(),
       };
       if (hasExtras) {
-        record.question = question.trim() || null;
-        record.statement = statement.trim() || null;
+        record.question = tidyLine(question) || null;
+        record.statement = tidyLine(statement) || null;
       }
+      if (hasAuthor) record.author_name = tidyLine(byline) || null;
 
       const res = id
         ? await supabase.from('articles').update(record).eq('id', id).select('id')
@@ -181,7 +231,7 @@ export function ArticleEditor({ id }: { id?: string }) {
 
       if (original?.cover_image_url && original.cover_image_url !== cover) await removeImage(supabase, original.cover_image_url);
       setDirty(false);
-      sessionStorage.setItem('admin-flash', status === 'published' ? t('notice.savedPublished') : t('notice.savedDraft'));
+      sessionStorage.setItem('admin-flash', t(`notice.saved.${status}`));
       router.push('/admin');
     } catch (e) {
       setError(e instanceof Error ? e.message : t('errors.generic'));
@@ -223,14 +273,33 @@ export function ArticleEditor({ id }: { id?: string }) {
   }
 
   const paragraphs = content.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-  const published = original?.status === 'published';
+  const words = wordCount(content);
+  const current = original?.status;
+  const published = current === 'published';
+  // Writers submit for approval; admins publish.
+  const primary: { status: Status; label: string } = isAdmin
+    ? { status: 'published', label: published ? t('editor.update') : current === 'review' ? t('editor.approve') : t('editor.publish') }
+    : { status: 'review', label: current === 'review' ? t('editor.updateSubmission') : t('editor.submit') };
+  const secondary = published ? t('editor.unpublishSave') : current === 'review' ? (isAdmin ? t('editor.sendBack') : t('editor.backToDraft')) : t('editor.saveDraft');
+  saveRef.current = () => {
+    if (!saving && !locked && !published) save('draft');
+  };
+  const checks: { field: FieldName; label: string }[] = [
+    { field: 'title', label: t('check.title') },
+    { field: 'excerpt', label: t('check.excerpt') },
+    { field: 'content', label: t('check.content') },
+    ...(hasAuthor ? [{ field: 'author' as const, label: t('check.author') }] : []),
+    { field: 'category', label: t('check.category') },
+    { field: 'image', label: t('check.image') },
+  ];
+  const ready = checks.every((c) => !checklist[c.field]);
 
   return (
     <form
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        save('published');
+        if (!locked) save(primary.status);
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -244,22 +313,30 @@ export function ArticleEditor({ id }: { id?: string }) {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {published && (
+          {published && original && (
             <Link href={`/article/${original.slug}`} target="_blank" className="btn h-10 px-4 text-muted hover:bg-subtle hover:text-ink">
               <ExternalLink className="size-4" /> {t('actions.view')}
             </Link>
           )}
-          <button type="button" disabled={!!saving} onClick={() => save('draft')} className="btn-outline h-10 px-4 disabled:opacity-60">
+          <button type="button" disabled={!!saving || locked} onClick={() => save('draft')} className="btn-outline h-10 px-4 disabled:opacity-60">
             {saving === 'draft' && <Loader2 className="size-4 animate-spin" />}
-            {published ? t('editor.unpublishSave') : t('editor.saveDraft')}
+            {secondary}
           </button>
-          <button type="submit" disabled={!!saving} className="btn-primary h-10 px-5 disabled:opacity-60">
-            {saving === 'published' && <Loader2 className="size-4 animate-spin" />}
-            {published ? t('editor.update') : t('editor.publish')}
+          <button type="submit" disabled={!!saving || locked} className="btn-primary h-10 px-5 disabled:opacity-60">
+            {saving === primary.status && <Loader2 className="size-4 animate-spin" />}
+            {primary.label}
           </button>
         </div>
       </div>
 
+      {locked && (
+        <p className="mt-5 flex items-center gap-2 rounded-xl bg-subtle px-4 py-3 text-sm text-muted">
+          <Lock className="size-4 shrink-0" /> {t('editor.publishedLocked')}
+        </p>
+      )}
+      {!isAdmin && current === 'review' && (
+        <p className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">{t('editor.inReview')}</p>
+      )}
       {error && (
         <p role="alert" className="mt-5 rounded-xl bg-accent-soft px-4 py-3 text-sm font-medium text-accent">
           {error}
@@ -269,13 +346,22 @@ export function ArticleEditor({ id }: { id?: string }) {
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="space-y-6">
           <section className="space-y-5 rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6">
-            <Field label={t('editor.title')} count={title.length} max={LIMITS.title}>
-              <input value={title} onChange={(e) => onTitle(e.target.value)} className={clsx(inputClass, 'h-12 font-serif text-lg font-semibold')} placeholder={t('editor.titlePlaceholder')} />
+            <Field label={t('editor.title')} hint={t('editor.titleHint', { min: LIMITS.title.min, max: LIMITS.title.max })} count={tidyLine(title).length} min={LIMITS.title.min} max={LIMITS.title.max} error={msg(shown.title)}>
+              <input
+                id="field-title"
+                value={title}
+                onChange={(e) => onTitle(e.target.value)}
+                aria-invalid={Boolean(shown.title)}
+                className={clsx(inputClass, 'h-12 font-serif text-lg font-semibold', invalid(msg(shown.title)))}
+                placeholder={t('editor.titlePlaceholder')}
+              />
             </Field>
-            <Field label={t('editor.slug')} hint={t('editor.slugHint')}>
-              <div className="flex items-center rounded-xl border border-line bg-canvas focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15">
+            <Field label={t('editor.slug')} hint={t('editor.slugHint')} error={msg(shown.slug)}>
+              <div className={clsx('flex items-center rounded-xl border border-line bg-canvas focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15', invalid(msg(shown.slug)))}>
                 <span className="pl-3.5 text-sm text-faint">/article/</span>
                 <input
+                  id="field-slug"
+                  aria-invalid={Boolean(shown.slug)}
                   value={slug}
                   onChange={(e) => {
                     setSlugTouched(true);
@@ -287,16 +373,23 @@ export function ArticleEditor({ id }: { id?: string }) {
                 />
               </div>
             </Field>
-            <Field label={t('editor.excerpt')} hint={t('editor.excerptHint')} count={excerpt.length} max={LIMITS.excerpt}>
-              <textarea value={excerpt} onChange={(e) => change(setExcerpt)(e.target.value)} rows={3} className={clsx(inputClass, 'block resize-y py-2.5 leading-relaxed')} />
+            <Field label={t('editor.excerpt')} hint={t('editor.excerptHint', { min: LIMITS.excerpt.min, max: LIMITS.excerpt.max })} count={tidyLine(excerpt).length} min={LIMITS.excerpt.min} max={LIMITS.excerpt.max} error={msg(shown.excerpt)}>
+              <textarea
+                id="field-excerpt"
+                value={excerpt}
+                onChange={(e) => change(setExcerpt)(e.target.value)}
+                rows={3}
+                aria-invalid={Boolean(shown.excerpt)}
+                className={clsx(inputClass, 'block resize-y py-2.5 leading-relaxed', invalid(msg(shown.excerpt)))}
+              />
             </Field>
 
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-3">
                 <span className="flex items-baseline gap-3 text-sm font-medium">
                   {t('editor.content')}
-                  <span className="text-xs text-faint tabular-nums">
-                    {content.length}
+                  <span className={clsx('text-xs tabular-nums', words > 0 && words < LIMITS.contentWords ? 'text-accent' : 'text-faint')}>
+                    {t('editor.words', { count: words, min: LIMITS.contentWords })}
                   </span>
                 </span>
                 <div role="tablist" className="inline-flex rounded-full border border-line p-0.5">
@@ -316,25 +409,79 @@ export function ArticleEditor({ id }: { id?: string }) {
               </div>
               {tab === 'write' ? (
                 <textarea
+                  id="field-content"
                   value={content}
                   onChange={(e) => change(setContent)(e.target.value)}
-                  rows={9}
+                  rows={12}
                   aria-label={t('editor.content')}
-                  className={clsx(inputClass, 'block resize-y py-3 font-serif text-[1.05rem] leading-relaxed')}
+                  aria-invalid={Boolean(shown.content)}
+                  className={clsx(inputClass, 'block resize-y py-3 font-serif text-[1.05rem] leading-relaxed', invalid(msg(shown.content)))}
                 />
               ) : (
                 <div className="prose max-w-none min-h-80 rounded-xl border border-line bg-canvas px-5 py-4 font-serif text-ink prose-p:text-ink/90">
                   {paragraphs.length ? paragraphs.map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>) : <p className="text-faint">{t('editor.previewEmpty')}</p>}
                 </div>
               )}
-              <p className="mt-1.5 text-xs text-faint">{t('editor.contentHint', { count: paragraphs.length })}</p>
+              {shown.content ? (
+                <p role="alert" className="mt-1.5 text-xs font-medium text-accent">
+                  {msg(shown.content)}
+                </p>
+              ) : (
+                <p className="mt-1.5 text-xs text-faint">{t('editor.contentHint', { count: paragraphs.length })}</p>
+              )}
             </div>
           </section>
         </div>
 
         <aside className="space-y-6">
+          <Panel title={ready ? t('check.ready') : t('check.heading')}>
+            <ul className="space-y-2 text-sm">
+              {checks.map((c) => {
+                const ok = !checklist[c.field];
+                return (
+                  <li key={c.field} className={clsx('flex items-start gap-2', ok ? 'text-ink' : 'text-muted')}>
+                    {ok ? <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" /> : <Circle className="mt-0.5 size-4 shrink-0 text-faint" />}
+                    <span>
+                      {c.label}
+                      {!ok && <span className="block text-xs text-faint">{msg(checklist[c.field])}</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </Panel>
+
+          {hasAuthor ? (
+            <Panel title={t('editor.author')} icon={<PenLine className="size-4 text-accent" />}>
+              <Field label={t('editor.authorLabel')} hint={isAdmin ? t('editor.authorHint') : displayName ? t('editor.authorHintWriter') : t('editor.authorNoName')} error={msg(shown.author)}>
+                <input
+                  id="field-author"
+                  value={byline}
+                  readOnly={!isAdmin}
+                  onChange={(e) => change(setAuthor)(e.target.value)}
+                  aria-invalid={Boolean(shown.author)}
+                  className={clsx(inputClass, 'h-11', !isAdmin && 'cursor-default bg-subtle', invalid(msg(shown.author)))}
+                />
+              </Field>
+            </Panel>
+          ) : (
+            isAdmin && (
+              <p className="flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+                <Info className="mt-0.5 size-3.5 shrink-0" />
+                {t('editor.authorMissing')}
+              </p>
+            )
+          )}
+
           <Panel title={t('editor.category')}>
-            <select value={categoryId} onChange={(e) => change(setCategoryId)(e.target.value)} aria-label={t('editor.category')} className={clsx(inputClass, 'h-11')}>
+            <select
+              id="field-category"
+              value={categoryId}
+              onChange={(e) => change(setCategoryId)(e.target.value)}
+              aria-label={t('editor.category')}
+              aria-invalid={Boolean(shown.category)}
+              className={clsx(inputClass, 'h-11', invalid(msg(shown.category)))}
+            >
               <option value="">{t('editor.chooseCategory')}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -342,6 +489,11 @@ export function ArticleEditor({ id }: { id?: string }) {
                 </option>
               ))}
             </select>
+            {shown.category && (
+              <p role="alert" className="text-xs font-medium text-accent">
+                {msg(shown.category)}
+              </p>
+            )}
           </Panel>
 
           <Panel title={t('editor.image')}>
@@ -360,6 +512,7 @@ export function ArticleEditor({ id }: { id?: string }) {
               </div>
             ) : (
               <button
+                id="field-image"
                 type="button"
                 onClick={() => fileInput.current?.click()}
                 onDragOver={(e) => {
@@ -374,7 +527,7 @@ export function ArticleEditor({ id }: { id?: string }) {
                 }}
                 className={clsx(
                   'flex aspect-[16/10] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed text-sm text-muted transition-colors',
-                  dragging ? 'border-accent bg-accent-soft' : 'border-line hover:border-ink/40 hover:text-ink',
+                  dragging ? 'border-accent bg-accent-soft' : shown.image ? 'border-accent text-accent' : 'border-line hover:border-ink/40 hover:text-ink',
                 )}
               >
                 <ImagePlus className="size-6" />
@@ -392,18 +545,18 @@ export function ArticleEditor({ id }: { id?: string }) {
                 {t('editor.extrasMissing')}
               </p>
             )}
-            <Field label={t('editor.question')} hint={t('editor.questionHint')} count={question.length} max={LIMITS.question}>
-              <textarea value={question} disabled={!hasExtras} onChange={(e) => change(setQuestion)(e.target.value)} rows={2} className={clsx(inputClass, 'block resize-y py-2.5')} />
+            <Field label={t('editor.question')} hint={t('editor.questionHint')} count={question.length} max={LIMITS.question} error={msg(shown.question)}>
+              <textarea id="field-question" value={question} disabled={!hasExtras} onChange={(e) => change(setQuestion)(e.target.value)} rows={2} className={clsx(inputClass, 'block resize-y py-2.5')} />
             </Field>
-            <Field label={t('editor.statement')} hint={t('editor.statementHint')} count={statement.length} max={LIMITS.statement}>
+            <Field label={t('editor.statement')} hint={t('editor.statementHint')} count={statement.length} max={LIMITS.statement} error={msg(shown.statement)}>
               <div className="relative">
                 <Vote className="pointer-events-none absolute top-3 left-3 size-4 text-faint" />
-                <textarea value={statement} disabled={!hasExtras} onChange={(e) => change(setStatement)(e.target.value)} rows={2} className={clsx(inputClass, 'block resize-y py-2.5 pl-9')} />
+                <textarea id="field-statement" value={statement} disabled={!hasExtras} onChange={(e) => change(setStatement)(e.target.value)} rows={2} className={clsx(inputClass, 'block resize-y py-2.5 pl-9')} />
               </div>
             </Field>
           </Panel>
 
-          {id && (
+          {id && !locked && (
             <button type="button" disabled={!!saving} onClick={remove} className="btn w-full border border-accent/30 text-accent hover:bg-accent-soft disabled:opacity-60">
               <Trash2 className="size-4" /> {t('actions.delete')}
             </button>

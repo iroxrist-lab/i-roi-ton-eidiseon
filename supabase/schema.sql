@@ -1,6 +1,6 @@
 -- Database schema for Η Ροή: categories, articles, admin profiles and the article-images bucket.
 -- Matches the live Supabase project. Safe to run more than once.
--- Run order: schema.sql, admin-upgrade.sql, comments.sql, new-categories.sql
+-- Run order: schema.sql, admin-upgrade.sql, comments.sql, new-categories.sql, admin-mfa.sql, writers.sql
 -- (docker/scripts/migrate.sh runs them in this order on every `docker compose up`).
 
 create extension if not exists pgcrypto with schema extensions;
@@ -39,12 +39,16 @@ create table if not exists public.articles (
 create index if not exists articles_published_idx on public.articles (published_at desc) where status = 'published';
 create index if not exists articles_category_idx on public.articles (category_id);
 
--- True for signed-in admins. Security definer, so policies can call it without RLS on profiles.
+-- True for signed-in admins who passed two-factor login. Security definer, so policies can call it without RLS on profiles.
 -- (supabase/comments.sql defines the same function.)
 create or replace function public.roi_is_admin() returns boolean
 language plpgsql stable security definer set search_path = public as $$
 begin
   if auth.uid() is null or to_regclass('public.profiles') is null then
+    return false;
+  end if;
+  -- Admin rights only count after two-factor login (see admin-mfa.sql).
+  if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
     return false;
   end if;
   return exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');

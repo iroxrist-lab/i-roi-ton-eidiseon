@@ -12,20 +12,25 @@ export type PublicArticle = {
   /** Present once supabase/admin-upgrade.sql has been run. */
   question?: string | null;
   statement?: string | null;
+  /** Byline; present once supabase/writers.sql has been run. */
+  author_name?: string | null;
 };
 
 const COLUMNS = 'id,slug,title,excerpt,content,cover_image_url,published_at,categories(name,slug)';
 
-/** Postgres "undefined column": the optional question/statement columns aren't there yet. */
+/** Postgres "undefined column": an optional column isn't there yet. */
 const isMissingColumn = (e: { code?: string } | null) => e?.code === '42703';
+
+/** Column lists to try in turn, newest first: author_name (writers.sql), question/statement (admin-upgrade.sql). */
+const COLUMN_SETS = [`${COLUMNS},question,statement,author_name`, `${COLUMNS},question,statement`, COLUMNS];
 
 export async function getPublishedArticles() {
   const supabase = createSupabaseServerClient();
   if (!supabase) return [];
 
   const run = (columns: string) => supabase.from('articles').select(columns).eq('status', 'published').order('published_at', { ascending: false });
-  let { data, error } = await run(`${COLUMNS},question,statement`);
-  if (isMissingColumn(error)) ({ data, error } = await run(COLUMNS));
+  let { data, error } = await run(COLUMN_SETS[0]);
+  for (const columns of COLUMN_SETS.slice(1)) if (isMissingColumn(error)) ({ data, error } = await run(columns));
 
   if (error) {
     console.error('Supabase articles:', error.message);
@@ -40,8 +45,8 @@ export async function getPublishedArticleBySlug(slug: string) {
   if (!supabase) return null;
 
   const run = (columns: string) => supabase.from('articles').select(columns).eq('slug', slug).eq('status', 'published').maybeSingle();
-  let { data, error } = await run(`${COLUMNS},question,statement`);
-  if (isMissingColumn(error)) ({ data, error } = await run(COLUMNS));
+  let { data, error } = await run(COLUMN_SETS[0]);
+  for (const columns of COLUMN_SETS.slice(1)) if (isMissingColumn(error)) ({ data, error } = await run(columns));
 
   if (error) {
     console.error('Supabase article:', error.message);
