@@ -45,11 +45,24 @@ Set the same variables in Vercel for the Production and Preview environments.
 | `npm run typecheck` | Run the TypeScript compiler without emitting files |
 | `npm run og` | Rebuild the default share image (`public/og-default.png`) from `public/logo.png` |
 
+## Self-hosting with Docker
+
+The `docker/` folder runs the whole site on your own server: the Next.js app and a self-hosted Supabase (database, auth, storage and Studio). Everything sits behind one local port, `127.0.0.1:8080`, for nginx and certbot on the host to serve over HTTPS.
+
+```bash
+cd docker
+cp .env.example .env && sh scripts/generate-keys.sh --update-env
+docker compose up -d --build
+sh scripts/create-admin.sh editor@iroimedia.com
+```
+
+See [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md) for the full guide: HTTPS, backups, updates and moving data from Supabase Cloud.
+
 ## Database setup
 
-Run these scripts once, in this order, in the Supabase SQL Editor:
+For Supabase Cloud, run these scripts once, in this order, in the SQL Editor. The Docker stack runs them automatically on every start.
 
-1. `supabase/schema.sql`: categories and articles tables, with public read access to published articles.
+1. `supabase/schema.sql`: categories, articles and admin profiles, the `article-images` bucket, and the access rules (public reads, admin-only writes).
 2. `supabase/admin-upgrade.sql`: reader question and poll fields, plus delete permissions for admins.
 3. `supabase/comments.sql`: comments, likes and poll votes, with built-in rate limiting.
 4. `supabase/new-categories.sql`: the Lifestyle, Αστυνομικά and Social Media categories.
