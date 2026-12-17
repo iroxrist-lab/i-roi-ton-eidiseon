@@ -8,24 +8,29 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useAdmin } from './admin-gate';
 import { loadArticles, removeImage, type AdminArticle, type Status } from './data';
 import { StatusBadge } from './status-badge';
+import { validate } from './validation';
 
 type Filter = 'all' | Status;
 
 export function Dashboard() {
   const t = useTranslations('admin');
   const format = useFormatter();
-  const { supabase } = useAdmin();
+  const { supabase, user, role } = useAdmin();
+  const isAdmin = role === 'admin';
   const [rows, setRows] = useState<AdminArticle[] | null>(null);
+  const [hasAuthor, setHasAuthor] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
 
   const refresh = useCallback(async () => {
-    const { rows, error } = await loadArticles(supabase);
+    const { rows, error, hasAuthor } = await loadArticles(supabase);
     if (error) setNotice({ tone: 'error', text: error.message });
-    setRows(rows);
-  }, [supabase]);
+    setHasAuthor(hasAuthor);
+    // Writers can also read every published article; their list shows only their own.
+    setRows(isAdmin ? rows : rows.filter((r) => r.author_id === user.id));
+  }, [supabase, isAdmin, user.id]);
 
   useEffect(() => {
     refresh();
@@ -41,6 +46,7 @@ export function Dashboard() {
     () => ({
       all: rows?.length ?? 0,
       published: rows?.filter((r) => r.status === 'published').length ?? 0,
+      review: rows?.filter((r) => r.status === 'review').length ?? 0,
       draft: rows?.filter((r) => r.status === 'draft').length ?? 0,
     }),
     [rows],
@@ -52,8 +58,27 @@ export function Dashboard() {
   }, [rows, filter, q]);
 
   async function setStatus(row: AdminArticle, status: Status) {
-    setBusyId(row.id);
     setNotice(null);
+    if (status === 'published') {
+      // Same rules as the editor, so nothing incomplete reaches the feed.
+      const problems = validate(
+        {
+          title: row.title,
+          slug: row.slug,
+          excerpt: row.excerpt ?? '',
+          content: row.content ?? '',
+          categoryId: row.category_id ?? '',
+          hasImage: Boolean(row.cover_image_url),
+          author: row.author_name ?? '',
+          authorEnabled: hasAuthor,
+          question: row.question ?? '',
+          statement: row.statement ?? '',
+        },
+        true,
+      );
+      if (Object.keys(problems).length) return setNotice({ tone: 'error', text: t('notice.incomplete', { title: row.title }) });
+    }
+    setBusyId(row.id);
     const { data, error } = await supabase
       .from('articles')
       .update({ status, published_at: status === 'published' ? row.published_at ?? new Date().toISOString() : row.published_at })
@@ -82,6 +107,7 @@ export function Dashboard() {
   const tabs: { key: Filter; label: string }[] = [
     { key: 'all', label: t('filter.all') },
     { key: 'published', label: t('filter.published') },
+    { key: 'review', label: t('filter.review') },
     { key: 'draft', label: t('filter.draft') },
   ];
 
@@ -89,17 +115,20 @@ export function Dashboard() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="headline text-3xl">{t('nav.posts')}</h1>
-          <p className="mt-1 text-sm text-muted">{t('dashboard.subtitle')}</p>
+          <h1 className="headline text-3xl">{isAdmin ? t('nav.posts') : t('nav.myPosts')}</h1>
+          <p className="mt-1 text-sm text-muted">{isAdmin ? t('dashboard.subtitle') : t('dashboard.subtitleWriter')}</p>
         </div>
         <Link href="/admin/new" className="btn-primary">
           <Plus className="size-4" /> {t('nav.new')}
         </Link>
       </div>
 
-      <dl className="mt-6 grid grid-cols-3 gap-3">
+      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tabs.map((tab) => (
-          <div key={tab.key} className="rounded-2xl border border-line bg-surface p-4">
+          <div
+            key={tab.key}
+            className={clsx('rounded-2xl border bg-surface p-4', tab.key === 'review' && isAdmin && counts.review > 0 ? 'border-amber-300 dark:border-amber-500/40' : 'border-line')}
+          >
             <dt className="text-xs font-semibold text-faint">{tab.label}</dt>
             <dd className="mt-1 text-2xl font-bold tabular-nums">{rows ? counts[tab.key] : '–'}</dd>
           </div>
@@ -184,6 +213,11 @@ export function Dashboard() {
                       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-faint">
                         <StatusBadge status={r.status} />
                         <span>{r.categories?.name ?? t('dashboard.noCategory')}</span>·
+                        {r.author_name && (
+                          <>
+                            <span>{r.author_name}</span>·
+                          </>
+                        )}
                         <span>{format.dateTime(new Date(r.published_at ?? r.created_at), { dateStyle: 'medium', timeStyle: 'short' })}</span>
                       </p>
                     </div>
@@ -197,18 +231,28 @@ export function Dashboard() {
                     <Link href={`/admin/edit/${r.id}`} className="icon-btn size-9" aria-label={t('actions.edit')} title={t('actions.edit')}>
                       <Pencil className="size-4" />
                     </Link>
-                    {r.status === 'published' ? (
-                      <button type="button" disabled={busy} onClick={() => setStatus(r, 'draft')} className="icon-btn size-9" aria-label={t('actions.unpublish')} title={t('actions.unpublish')}>
-                        <EyeOff className="size-4" />
-                      </button>
-                    ) : (
-                      <button type="button" disabled={busy} onClick={() => setStatus(r, 'published')} className="icon-btn size-9" aria-label={t('actions.publish')} title={t('actions.publish')}>
-                        <Send className="size-4" />
+                    {isAdmin &&
+                      (r.status === 'published' ? (
+                        <button type="button" disabled={busy} onClick={() => setStatus(r, 'draft')} className="icon-btn size-9" aria-label={t('actions.unpublish')} title={t('actions.unpublish')}>
+                          <EyeOff className="size-4" />
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => setStatus(r, 'published')}
+                          className="icon-btn size-9"
+                          aria-label={r.status === 'review' ? t('actions.approve') : t('actions.publish')}
+                          title={r.status === 'review' ? t('actions.approve') : t('actions.publish')}
+                        >
+                          <Send className="size-4" />
+                        </button>
+                      ))}
+                    {(isAdmin || r.status !== 'published') && (
+                      <button type="button" disabled={busy} onClick={() => remove(r)} className="icon-btn size-9 hover:text-accent" aria-label={t('actions.delete')} title={t('actions.delete')}>
+                        <Trash2 className="size-4" />
                       </button>
                     )}
-                    <button type="button" disabled={busy} onClick={() => remove(r)} className="icon-btn size-9 hover:text-accent" aria-label={t('actions.delete')} title={t('actions.delete')}>
-                      <Trash2 className="size-4" />
-                    </button>
                   </div>
                 </li>
               );

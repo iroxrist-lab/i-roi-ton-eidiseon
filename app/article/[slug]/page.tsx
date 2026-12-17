@@ -55,7 +55,7 @@ export default async function ArticlePage({ params }: Props) {
   if (!post) notFound();
 
   const [t, format, locale, related] = await Promise.all([getTranslations(), getFormatter(), getLocale(), getRelated(post)]);
-  const author = t('article.author');
+  const author = post.author ?? t('article.author');
   const url = absoluteUrl(`/article/${post.slug}`);
 
   // Paragraphs are separated by blank lines.
@@ -75,7 +75,7 @@ export default async function ArticlePage({ params }: Props) {
     dateModified: post.date,
     inLanguage: locale,
     mainEntityOfPage: url,
-    author: [{ '@type': 'Organization', name: author }],
+    author: [post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: author }],
     commentCount: post.commentCount,
     publisher: {
       '@type': 'Organization',
@@ -139,10 +139,18 @@ export default async function ArticlePage({ params }: Props) {
                     <LogoMark className="size-10 shrink-0" />
                     <div className="min-w-0 text-sm leading-tight">
                       <p className="flex items-center gap-1 font-semibold">
-                        <span className="truncate">{site.name}</span>
-                        <BadgeCheck className="size-4 shrink-0 text-accent" aria-label={t('feed.verified')} />
+                        <span className="truncate">{post.author ?? site.name}</span>
+                        {!post.author && <BadgeCheck className="size-4 shrink-0 text-accent" aria-label={t('feed.verified')} />}
                       </p>
                       <p className="mt-1 text-faint">
+                        {post.author && (
+                          <span className="inline-flex items-center gap-1">
+                            {site.name}
+                            <BadgeCheck className="size-3.5 shrink-0 text-accent" aria-label={t('feed.verified')} />
+                            <span aria-hidden>·</span>
+                          </span>
+                        )}
+                        {post.author && ' '}
                         <time dateTime={post.date}>
                           {format.dateTime(new Date(post.date), {
                             dateStyle: 'long',

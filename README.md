@@ -66,16 +66,21 @@ For Supabase Cloud, run these scripts once, in this order, in the SQL Editor. Th
 2. `supabase/admin-upgrade.sql`: reader question and poll fields, plus delete permissions for admins.
 3. `supabase/comments.sql`: comments, likes and poll votes, with built-in rate limiting.
 4. `supabase/new-categories.sql`: the Lifestyle, Αστυνομικά and Social Media categories.
+5. `supabase/admin-mfa.sql`: admin and writer changes require two-factor login. Run it after every admin has signed in once and set up their authenticator app.
+6. `supabase/writers.sql`: the writer role, the "for approval" status, author names on articles and the Team page.
 
-To give someone access to the admin, create the user in Supabase (Authentication → Users). Then set `role = 'admin'` on their row in `public.profiles`.
+To give someone access to the admin, create the user in Supabase (Authentication → Users). The first admin needs `role = 'admin'` set on their row in `public.profiles`; after that, admins add writers and other admins from the Team page.
 
 ## Admin
 
-Editors manage posts at `/admin`. They can:
+The newsroom works at `/admin`. Everyone signs in with a password and a code from an authenticator app; the first sign-in shows a QR code to set it up.
 
-- Create and edit posts with a cover image, summary, body, category, reader question and poll statement.
-- Publish, unpublish and delete posts, with filters and search.
-- Delete any comment from the post page. Their own comments are labelled as the newsroom.
+- **Writers** write their own articles and submit them for approval. They can't publish, and they can't change an article once it's published.
+- **Admins** approve and publish articles, unpublish and delete them, delete any comment from the post page, and add writers and admins on the Team page.
+
+The editor checks every article before it is published or submitted: a title of 20–120 characters without a final full stop, a summary of 60–300 characters written as full sentences, at least 80 words of text, a category, a main photo and the writer's name. Drafts only need a title. Each published article shows its writer's name.
+
+Lost phone: in Supabase → Authentication → Users, open the user and delete their MFA factor. At their next sign-in they scan a new QR code.
 
 Readers don't sign in to comment. Each browser gets a random key, and the database stores only its hash. That key lets readers delete their own comments and limits spam.
 

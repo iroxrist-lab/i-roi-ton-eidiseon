@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import './globals.css';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { SiteChrome } from '@/components/site-chrome';
 import { ServiceWorkerRegister } from '@/components/service-worker-register';
 import { site } from '@/lib/site';
 
@@ -62,11 +63,15 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             {t('skipToContent')}
           </a>
           <ServiceWorkerRegister />
-          <SiteHeader />
+          <SiteChrome>
+            <SiteHeader />
+          </SiteChrome>
           <div id="main" className="flex-1">
             {children}
           </div>
-          <SiteFooter />
+          <SiteChrome>
+            <SiteFooter />
+          </SiteChrome>
         </NextIntlClientProvider>
       </body>
     </html>
