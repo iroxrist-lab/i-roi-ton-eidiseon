@@ -24,6 +24,24 @@ begin
   end if;
 end $$;
 
+-- 2b. Profile roles: user, writer, admin. Replaces any older role check (e.g. one allowing only user/admin).
+--     "not valid": the rule applies to new and changed rows, so an older role value on an existing
+--     row doesn't stop this script (list them with: select role, count(*) from public.profiles group by role).
+do $$
+declare c record;
+begin
+  for c in
+    select conname from pg_constraint
+    where conrelid = 'public.profiles'::regclass and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%role%' and conname <> 'profiles_role_check_v2'
+  loop
+    execute format('alter table public.profiles drop constraint %I', c.conname);
+  end loop;
+  if not exists (select 1 from pg_constraint where conrelid = 'public.profiles'::regclass and conname = 'profiles_role_check_v2') then
+    alter table public.profiles add constraint profiles_role_check_v2 check (role in ('user', 'writer', 'admin')) not valid;
+  end if;
+end $$;
+
 -- 3. True for signed-in writers who passed two-factor login.
 create or replace function public.roi_is_writer() returns boolean
 language plpgsql stable security definer set search_path = public as $$

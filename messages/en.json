@@ -445,19 +445,21 @@
         {
           "title": "Cookies and tracking",
           "body": [
-            "We use no advertising cookies and no third-party tracking cookies. We only use what the site needs to work."
+            "Necessary: your language (a cookie), theme and device identifier (local storage) are needed for the site to work and don't require consent.",
+            "Statistics, only with your consent: if you choose “Accept”, Google Tag Manager and Google Analytics from Google Ireland Ltd load and set cookies (such as _ga) so we can count visits and see which pages are read. This data may be transferred to the US under the EU-US Data Privacy Framework. If you choose “Reject”, nothing is sent to Google.",
+            "We use no advertising cookies. You can change or withdraw your consent at any time from “Cookie settings” at the bottom of every page."
           ]
         },
         {
           "title": "Why we process it",
           "body": [
-            "To run the site and the conversation, to keep it secure and prevent abuse (legitimate interest, GDPR Art. 6(1)(f)), and to publish the comments you send us (GDPR Art. 6(1)(b) and (f))."
+            "To run the site and the conversation, to keep it secure and prevent abuse (legitimate interest, GDPR Art. 6(1)(f)), and to publish the comments you send us (GDPR Art. 6(1)(b) and (f)). Visit statistics are based on your consent (GDPR Art. 6(1)(a))."
           ]
         },
         {
           "title": "Providers",
           "body": [
-            "Data is hosted by Vercel Inc. (site hosting) and Supabase Inc. (database). Any transfer outside the European Economic Area is covered by the European Commission’s Standard Contractual Clauses."
+            "Data is hosted by Vercel Inc. (site hosting) and Supabase Inc. (database). Any transfer outside the European Economic Area is covered by the European Commission’s Standard Contractual Clauses. Statistics, only if you accept them, are provided by Google Ireland Ltd (Google Analytics, Google Tag Manager)."
           ]
         },
         {
@@ -564,5 +566,13 @@
         "registry": "Registry of Online Media"
       }
     }
+  },
+  "cookies": {
+    "title": "Cookies",
+    "text": "With your consent we use Google Analytics to count visits anonymously and improve the site. We use no advertising cookies.",
+    "more": "Privacy policy",
+    "accept": "Accept",
+    "reject": "Reject",
+    "settings": "Cookie settings"
   }
 }

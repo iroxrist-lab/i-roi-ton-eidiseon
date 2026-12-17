@@ -9,6 +9,11 @@ export const site = {
   tiktok: { handle: '@iroi.media', url: 'https://www.tiktok.com/@iroi.media' },
   /** Public contact address. Set NEXT_PUBLIC_CONTACT_EMAIL in production. */
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '',
+  /**
+   * Google Tag Manager container. On by default only for Vercel's production deploy, so staging,
+   * previews and local runs don't count as visits. NEXT_PUBLIC_GTM_ID overrides it (empty = off).
+   */
+  gtmId: process.env.NEXT_PUBLIC_GTM_ID ?? (process.env.NEXT_PUBLIC_VERCEL_ENV === 'production' ? 'GTM-5M7SM7DZ' : ''),
 } as const;
 
 /**
@@ -28,7 +33,7 @@ export const publisher = {
   registry: '',
   hosting: 'Vercel Inc.',
   /** Date the legal texts were last changed (YYYY-MM-DD). */
-  legalUpdated: '2026-12-16',
+  legalUpdated: '2026-12-17',
 };
 
 export const absoluteUrl = (path = '/') => `${site.url}${path.startsWith('/') ? path : `/${path}`}`;
