@@ -24,6 +24,8 @@ const supabaseHost = (() => {
 const nextConfig: NextConfig = {
   // Pin the project root: a package-lock.json in a parent folder otherwise confuses Next.js.
   outputFileTracingRoot: path.join(__dirname),
+  // A self-contained server for the Docker image (docker/compose.yaml). Vercel ignores it.
+  output: 'standalone',
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
