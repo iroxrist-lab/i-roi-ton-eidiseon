@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { stances, type CommentView, type Stance } from '@/lib/conversations';
+import type { CommentView, Stance } from '@/lib/conversations';
 import * as local from '@/lib/conversation-store';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
 
@@ -41,10 +41,8 @@ type Remote = {
 };
 
 const ZERO: Counts = { agree: 0, disagree: 0, unsure: 0 };
-const addCounts = (a: Counts, b: Counts) => Object.fromEntries(stances.map((s) => [s, a[s] + b[s]])) as Counts;
-const isSeed = (id: string) => /^s\d+-\d+$/.test(id);
 
-export function ConversationProvider({ slug, seeds, seedStance, children }: { slug: string; seeds: CommentView[]; seedStance: Counts; children: React.ReactNode }) {
+export function ConversationProvider({ slug, children }: { slug: string; children: React.ReactNode }) {
   const t = useTranslations('conversation');
   const supabase = getSupabaseBrowser();
   const store = local.useConversationStore();
@@ -82,16 +80,14 @@ export function ConversationProvider({ slug, seeds, seedStance, children }: { sl
   }, [load]);
 
   const api = useMemo<Api>(() => {
-    const seedItems: Item[] = seeds.map((c) => ({ ...c, liked: !!store.liked[c.id], likes: c.likes + (store.liked[c.id] ? 1 : 0) }));
-
     if (!supabase) {
       const own: Item[] = (store.comments[slug] ?? []).map((c) => ({ ...c, newsroom: false, mine: true, likes: store.liked[c.id] ? 1 : 0, liked: !!store.liked[c.id] }));
       const mine = store.stance[slug] ?? null;
       return {
         mode: 'local',
         status: 'ready',
-        comments: [...seedItems, ...own],
-        stance: mine ? { ...seedStance, [mine]: seedStance[mine] + 1 } : seedStance,
+        comments: own,
+        stance: mine ? { ...ZERO, [mine]: 1 } : ZERO,
         myStance: mine,
         canModerate: false,
         savedName: store.name,
@@ -117,8 +113,8 @@ export function ConversationProvider({ slug, seeds, seedStance, children }: { sl
     return {
       mode: 'shared',
       status,
-      comments: [...seedItems, ...shared],
-      stance: addCounts(seedStance, remote?.stance ?? ZERO),
+      comments: shared,
+      stance: remote?.stance ?? ZERO,
       myStance: remote?.my_stance ?? null,
       canModerate: !!remote?.can_moderate,
       savedName: store.name,
@@ -135,7 +131,6 @@ export function ConversationProvider({ slug, seeds, seedStance, children }: { sl
         return error || !data ? message(error) : null;
       },
       like: async (id) => {
-        if (isSeed(id)) return local.toggleLike(id);
         // Show the change straight away, then sync with the database.
         setRemote((r) => r && { ...r, comments: r.comments.map((c) => (c.id === id ? { ...c, liked: !c.liked, likes: Number(c.likes) + (c.liked ? -1 : 1) } : c)) });
         await supabase.rpc('toggle_comment_like', { p_comment: id, p_token: local.deviceToken() });
@@ -154,7 +149,7 @@ export function ConversationProvider({ slug, seeds, seedStance, children }: { sl
         return error ? message(error) : null;
       },
     };
-  }, [supabase, remote, status, seeds, seedStance, store, slug, load, message]);
+  }, [supabase, remote, status, store, slug, load, message]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

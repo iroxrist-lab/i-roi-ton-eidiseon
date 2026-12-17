@@ -5,13 +5,11 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, BadgeCheck, ChevronRight, Clock } from 'lucide-react';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { getPost, getRelated, type Post } from '@/lib/posts';
-import { seedComments, seedStance } from '@/lib/conversations';
 import { absoluteUrl, site } from '@/lib/site';
 import { StancePoll } from '@/components/conversation/stance-poll';
 import { Conversation } from '@/components/conversation/conversation';
 import { ConversationProvider } from '@/components/conversation/provider';
 import { ConversationCard, MobileActionBar } from '@/components/conversation/post-actions';
-import { DemoNotice } from '@/components/demo-notice';
 import { ReadingProgress } from '@/components/reading-progress';
 import { ShareButtons } from '@/components/share-buttons';
 import { LogoMark } from '@/components/logo';
@@ -60,14 +58,12 @@ export default async function ArticlePage({ params }: Props) {
   const author = t('article.author');
   const url = absoluteUrl(`/article/${post.slug}`);
 
-  // Admin posts: paragraphs separated by blank lines. Sample posts: the sample body from messages.
-  const paragraphs = post.content
-    ? post.content
-        .split(/\n{2,}/)
-        .map((p) => p.trim())
-        .filter(Boolean)
-    : null;
-  const readingText = paragraphs ? paragraphs.join(' ') : [post.summary, t('article.body.p1'), t('article.body.p2'), t('article.body.p3')].join(' ');
+  // Paragraphs are separated by blank lines.
+  const paragraphs = (post.content ?? '')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const readingText = paragraphs.join(' ');
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -85,6 +81,7 @@ export default async function ArticlePage({ params }: Props) {
       '@type': 'Organization',
       name: site.name,
       logo: { '@type': 'ImageObject', url: absoluteUrl('/icons/icon-512.png') },
+      sameAs: [site.tiktok.url],
     },
   };
 
@@ -100,7 +97,7 @@ export default async function ArticlePage({ params }: Props) {
         }}
       />
 
-      <ConversationProvider slug={post.slug} seeds={seedComments(post, locale, site.name)} seedStance={seedStance(post)}>
+      <ConversationProvider slug={post.slug}>
         <div className="container-page max-w-6xl pt-6 pb-16 sm:pt-8">
           <nav aria-label={t('article.breadcrumb')} className="flex items-center gap-1.5 text-sm text-faint">
             <Link href="/" className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-ink">
@@ -169,26 +166,12 @@ export default async function ArticlePage({ params }: Props) {
               )}
 
               <div className="prose mt-8 max-w-[68ch] font-serif text-ink sm:prose-lg prose-headings:font-serif prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:leading-[1.75] prose-p:text-ink/90 prose-a:text-accent">
-                {paragraphs ? (
-                  paragraphs.map((p, i) => (
-                    <p key={i} className="whitespace-pre-line">
-                      {p}
-                    </p>
-                  ))
-                ) : (
-                  <>
-                    <p>{t('article.body.p1')}</p>
-                    <h2>{t('article.body.h2')}</h2>
-                    <p>{t('article.body.p2')}</p>
-                    <p>{t('article.body.p3')}</p>
-                  </>
-                )}
+                {paragraphs.map((p, i) => (
+                  <p key={i} className="whitespace-pre-line">
+                    {p}
+                  </p>
+                ))}
               </div>
-              {post.sampleSlug && (
-                <div className="mt-8 max-w-[68ch]">
-                  <DemoNotice>{t('article.demoNotice')}</DemoNotice>
-                </div>
-              )}
             </article>
 
             <aside className={clsx('lg:col-start-2 lg:row-span-2 lg:row-start-1', !hasPoll && 'max-lg:hidden')}>
