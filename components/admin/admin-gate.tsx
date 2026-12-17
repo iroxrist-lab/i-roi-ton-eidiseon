@@ -50,8 +50,12 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
       const { data } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
       const role = data?.role === 'admin' || data?.role === 'writer' ? (data.role as Role) : null;
       if (!role) return alive && setState({ status: 'noAccess', user });
+      const displayName = (data?.display_name as string | null)?.trim() ?? '';
       const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (aal?.currentLevel === 'aal2') return alive && setState({ status: 'ready', user, role, displayName: (data?.display_name as string | null)?.trim() ?? '' });
+      if (aal?.currentLevel === 'aal2') return alive && setState({ status: 'ready', user, role, displayName });
+      // Accounts exempted from two-factor login in the database (admin-mfa.sql) go straight in.
+      const { data: exempt } = await supabase.rpc('roi_mfa_exempt');
+      if (exempt === true) return alive && setState({ status: 'ready', user, role, displayName });
       const { data: factors } = await supabase.auth.mfa.listFactors();
       const verified = factors?.totp.find((f) => f.status === 'verified');
       if (alive) setState({ status: 'mfa', user, factorId: verified?.id ?? null });

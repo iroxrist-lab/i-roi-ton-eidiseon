@@ -39,6 +39,24 @@ create table if not exists public.articles (
 create index if not exists articles_published_idx on public.articles (published_at desc) where status = 'published';
 create index if not exists articles_category_idx on public.articles (category_id);
 
+-- True when the signed-in session may make admin/writer changes: it passed two-factor login (aal2),
+-- or the account is listed in public.mfa_exemptions (see admin-mfa.sql). Same in schema.sql, comments.sql, admin-mfa.sql.
+create or replace function public.roi_session_ok() returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare ok boolean := false;
+begin
+  if auth.uid() is null then
+    return false;
+  end if;
+  if coalesce(auth.jwt() ->> 'aal', '') = 'aal2' then
+    return true;
+  end if;
+  if to_regclass('public.mfa_exemptions') is not null then
+    execute 'select exists (select 1 from public.mfa_exemptions where user_id = $1)' into ok using auth.uid();
+  end if;
+  return ok;
+end $$;
+
 -- True for signed-in admins who passed two-factor login. Security definer, so policies can call it without RLS on profiles.
 -- (supabase/comments.sql defines the same function.)
 create or replace function public.roi_is_admin() returns boolean
@@ -48,7 +66,7 @@ begin
     return false;
   end if;
   -- Admin rights only count after two-factor login (see admin-mfa.sql).
-  if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
+  if not public.roi_session_ok() then
     return false;
   end if;
   return exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
