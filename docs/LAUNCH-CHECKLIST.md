@@ -55,7 +55,7 @@ Already in place: comment rate limits, security headers, error and 404 pages, si
 - [ ] Tags, related articles and "most read".
 - [ ] Breaking-news banner managed from the admin.
 - [ ] Newsletter sign-up.
-- [ ] Push notifications (the service worker is already there).
+- [x] Push notifications: readers turn them on with the bell; admins tick "Notify readers" in the editor. Needs `supabase/push.sql` and the two VAPID keys in Vercel.
 - [ ] Image cropping and compression on upload.
 - [ ] Registration in the Μητρώο Ηλεκτρονικού Τύπου (Greek register of online media).
 - [ ] Vercel Pro if the site runs ads. The Hobby plan doesn't allow commercial use.
