@@ -11,12 +11,19 @@ export type Post = {
   slug: string;
   title: string;
   summary: string;
+  /** Text for search results and shares: the meta description, or the summary. */
+  description: string;
   /** Text from the admin, paragraphs separated by blank lines. */
   content: string | null;
   image: string | null;
+  /** What the photo shows (alt text); the title when the article has none. */
   imageAlt: string;
+  /** Caption or photo credit under the photo, if any. */
+  imageCaption: string | null;
   /** ISO date-time. */
   date: string;
+  /** Last edit, ISO date-time. */
+  updated: string;
   /** Our topic slug, when the post's category is one of the site's topics (used for links and topic pages). */
   categorySlug: string | null;
   categoryName: string | null;
@@ -40,10 +47,13 @@ function fromAdmin(a: PublicArticle, defaultQuestion: string): Post {
     slug: a.slug,
     title: a.title,
     summary: a.excerpt ?? '',
+    description: a.meta_description?.trim() || a.excerpt?.trim() || a.title,
     content: a.content,
     image: a.cover_image_url,
-    imageAlt: a.title,
+    imageAlt: a.cover_alt?.trim() || a.title,
+    imageCaption: a.cover_caption?.trim() || null,
     date: a.published_at ?? new Date(0).toISOString(),
+    updated: a.updated_at ?? a.published_at ?? new Date(0).toISOString(),
     categorySlug: known,
     categoryName: cat?.name ?? null,
     dot: known ? categoryDot[known] : 'bg-accent',

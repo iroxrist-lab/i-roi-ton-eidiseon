@@ -19,15 +19,17 @@ export function Dashboard() {
   const isAdmin = role === 'admin';
   const [rows, setRows] = useState<AdminArticle[] | null>(null);
   const [hasAuthor, setHasAuthor] = useState(false);
+  const [hasSeo, setHasSeo] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
 
   const refresh = useCallback(async () => {
-    const { rows, error, hasAuthor } = await loadArticles(supabase);
+    const { rows, error, hasAuthor, hasSeo } = await loadArticles(supabase);
     if (error) setNotice({ tone: 'error', text: error.message });
     setHasAuthor(hasAuthor);
+    setHasSeo(hasSeo);
     // Writers can also read every published article; their list shows only their own.
     setRows(isAdmin ? rows : rows.filter((r) => r.author_id === user.id));
   }, [supabase, isAdmin, user.id]);
@@ -71,6 +73,10 @@ export function Dashboard() {
           hasImage: Boolean(row.cover_image_url),
           author: row.author_name ?? '',
           authorEnabled: hasAuthor,
+          metaDescription: row.meta_description ?? '',
+          coverAlt: row.cover_alt ?? '',
+          coverCaption: row.cover_caption ?? '',
+          seoEnabled: hasSeo,
           question: row.question ?? '',
           statement: row.statement ?? '',
         },

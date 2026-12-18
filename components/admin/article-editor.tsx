@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { clsx } from 'clsx';
-import { ArrowLeft, Check, Circle, ExternalLink, ImagePlus, Info, Loader2, Lock, MessageCircle, PenLine, Trash2, Vote, X } from 'lucide-react';
+import { ArrowLeft, Check, Circle, ExternalLink, ImagePlus, Info, Loader2, Lock, MessageCircle, PenLine, Search, Trash2, Vote, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { slugify } from '@/lib/slugify';
+import { site } from '@/lib/site';
 import { useAdmin, inputClass } from './admin-gate';
 import { BUCKET, IMAGE_TYPES, MAX_IMAGE_BYTES, loadArticles, removeImage, type AdminArticle, type Category, type Status } from './data';
 import { StatusBadge } from './status-badge';
@@ -67,6 +68,7 @@ export function ArticleEditor({ id }: { id?: string }) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [hasExtras, setHasExtras] = useState(false);
   const [hasAuthor, setHasAuthor] = useState(false);
+  const [hasSeo, setHasSeo] = useState(false);
 
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
@@ -77,6 +79,9 @@ export function ArticleEditor({ id }: { id?: string }) {
   const [question, setQuestion] = useState('');
   const [statement, setStatement] = useState('');
   const [author, setAuthor] = useState('');
+  const [metaDescription, setMetaDescription] = useState('');
+  const [coverAlt, setCoverAlt] = useState('');
+  const [coverCaption, setCoverCaption] = useState('');
   /** Set by the last save attempt: which rules to show under the fields. */
   const [attempt, setAttempt] = useState<'draft' | 'complete' | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -93,7 +98,22 @@ export function ArticleEditor({ id }: { id?: string }) {
 
   // Writers always sign with the name an admin set for them; admins can credit anyone (e.g. an agency).
   const byline = isAdmin ? author : original?.author_name || displayName;
-  const draft = { title, slug, excerpt, content, categoryId, hasImage: Boolean(preview), author: byline, authorEnabled: hasAuthor, question, statement };
+  const draft = {
+    title,
+    slug,
+    excerpt,
+    content,
+    categoryId,
+    hasImage: Boolean(preview),
+    author: byline,
+    authorEnabled: hasAuthor,
+    metaDescription,
+    coverAlt,
+    coverCaption,
+    seoEnabled: hasSeo,
+    question,
+    statement,
+  };
   const checklist = validate(draft, true);
   const shown: Problems = attempt ? validate(draft, attempt === 'complete') : {};
   const tv = useTranslations('admin.validation');
@@ -103,10 +123,11 @@ export function ArticleEditor({ id }: { id?: string }) {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [{ rows, hasExtras, hasAuthor }, cats] = await Promise.all([loadArticles(supabase, id ?? NO_ID), supabase.from('categories').select('id,name,slug').order('name')]);
+      const [{ rows, hasExtras, hasAuthor, hasSeo }, cats] = await Promise.all([loadArticles(supabase, id ?? NO_ID), supabase.from('categories').select('id,name,slug').order('name')]);
       if (!alive) return;
       setHasExtras(hasExtras);
       setHasAuthor(hasAuthor);
+      setHasSeo(hasSeo);
       setAuthor(displayName);
       setCategories((cats.data ?? []) as Category[]);
       const a = rows[0];
@@ -123,6 +144,9 @@ export function ArticleEditor({ id }: { id?: string }) {
         setStatement(a.statement ?? '');
         setImageUrl(a.cover_image_url);
         setAuthor(a.author_name ?? '');
+        setMetaDescription(a.meta_description ?? '');
+        setCoverAlt(a.cover_alt ?? '');
+        setCoverCaption(a.cover_caption ?? '');
       }
       setLoaded(true);
     })();
@@ -222,6 +246,12 @@ export function ArticleEditor({ id }: { id?: string }) {
         record.statement = tidyLine(statement) || null;
       }
       if (hasAuthor) record.author_name = tidyLine(byline) || null;
+      if (hasSeo) {
+        record.meta_description = tidyLine(metaDescription) || null;
+        // Alt text and caption describe the photo, so they go when the photo goes.
+        record.cover_alt = cover ? tidyLine(coverAlt) || null : null;
+        record.cover_caption = cover ? tidyLine(coverCaption) || null : null;
+      }
 
       const res = id
         ? await supabase.from('articles').update(record).eq('id', id).select('id')
@@ -291,6 +321,7 @@ export function ArticleEditor({ id }: { id?: string }) {
     ...(hasAuthor ? [{ field: 'author' as const, label: t('check.author') }] : []),
     { field: 'category', label: t('check.category') },
     { field: 'image', label: t('check.image') },
+    ...(hasSeo && preview ? [{ field: 'coverAlt' as const, label: t('check.coverAlt') }] : []),
   ];
   const ready = checks.every((c) => !checklist[c.field]);
 
@@ -431,6 +462,33 @@ export function ArticleEditor({ id }: { id?: string }) {
               )}
             </div>
           </section>
+
+          {hasSeo && (
+            <SearchPreview
+              title={tidyLine(title)}
+              slug={slug || slugify(title)}
+              description={tidyLine(metaDescription) || tidyLine(excerpt)}
+              usesSummary={!tidyLine(metaDescription)}
+            >
+              <Field
+                label={t('seo.metaLabel')}
+                hint={t('seo.metaHint', { min: LIMITS.metaDescription.min, max: LIMITS.metaDescription.max })}
+                count={tidyLine(metaDescription).length}
+                min={LIMITS.metaDescription.min}
+                max={LIMITS.metaDescription.max}
+                error={msg(shown.metaDescription)}
+              >
+                <textarea
+                  id="field-metaDescription"
+                  value={metaDescription}
+                  onChange={(e) => change(setMetaDescription)(e.target.value)}
+                  rows={2}
+                  aria-invalid={Boolean(shown.metaDescription)}
+                  className={clsx(inputClass, 'block resize-y py-2.5 leading-relaxed', invalid(msg(shown.metaDescription)))}
+                />
+              </Field>
+            </SearchPreview>
+          )}
         </div>
 
         <aside className="space-y-6">
@@ -500,7 +558,7 @@ export function ArticleEditor({ id }: { id?: string }) {
             {preview ? (
               <div className="relative overflow-hidden rounded-2xl bg-subtle">
                 {/* eslint-disable-next-line @next/next/no-img-element -- local preview / any host */}
-                <img src={preview} alt="" className="aspect-[16/10] w-full object-cover" />
+                <img src={preview} alt="" className="aspect-[16/9] w-full object-cover" />
                 <div className="absolute top-2 right-2 flex gap-1.5">
                   <button type="button" onClick={() => fileInput.current?.click()} className="grid size-9 cursor-pointer place-items-center rounded-full bg-black/60 text-white backdrop-blur hover:bg-black/80" aria-label={t('editor.replaceImage')} title={t('editor.replaceImage')}>
                     <ImagePlus className="size-4" />
@@ -526,7 +584,7 @@ export function ArticleEditor({ id }: { id?: string }) {
                   pickFile(e.dataTransfer.files[0]);
                 }}
                 className={clsx(
-                  'flex aspect-[16/10] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed text-sm text-muted transition-colors',
+                  'flex aspect-[16/9] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed text-sm text-muted transition-colors',
                   dragging ? 'border-accent bg-accent-soft' : shown.image ? 'border-accent text-accent' : 'border-line hover:border-ink/40 hover:text-ink',
                 )}
               >
@@ -536,6 +594,31 @@ export function ArticleEditor({ id }: { id?: string }) {
               </button>
             )}
             <input ref={fileInput} type="file" accept={IMAGE_TYPES.join(',')} className="sr-only" tabIndex={-1} onChange={(e) => pickFile(e.target.files?.[0])} />
+            {hasSeo && preview && (
+              <>
+                <Field label={t('seo.altLabel')} hint={t('seo.altHint')} count={tidyLine(coverAlt).length} max={LIMITS.coverAlt} error={msg(shown.coverAlt)}>
+                  <textarea
+                    id="field-coverAlt"
+                    value={coverAlt}
+                    onChange={(e) => change(setCoverAlt)(e.target.value)}
+                    rows={2}
+                    placeholder={t('seo.altPlaceholder')}
+                    aria-invalid={Boolean(shown.coverAlt)}
+                    className={clsx(inputClass, 'block resize-y py-2 text-sm', invalid(msg(shown.coverAlt)))}
+                  />
+                </Field>
+                <Field label={t('seo.captionLabel')} hint={t('seo.captionHint')} count={tidyLine(coverCaption).length} max={LIMITS.coverCaption} error={msg(shown.coverCaption)}>
+                  <input
+                    id="field-coverCaption"
+                    value={coverCaption}
+                    onChange={(e) => change(setCoverCaption)(e.target.value)}
+                    placeholder={t('seo.captionPlaceholder')}
+                    aria-invalid={Boolean(shown.coverCaption)}
+                    className={clsx(inputClass, 'h-10 text-sm', invalid(msg(shown.coverCaption)))}
+                  />
+                </Field>
+              </>
+            )}
           </Panel>
 
           <Panel title={t('editor.conversation')} icon={<MessageCircle className="size-4 text-accent" />}>
@@ -564,5 +647,29 @@ export function ArticleEditor({ id }: { id?: string }) {
         </aside>
       </div>
     </form>
+  );
+}
+
+/** How the article will look in Google results, above the description field. */
+function SearchPreview({ title, slug, description, usesSummary, children }: { title: string; slug: string; description: string; usesSummary: boolean; children: React.ReactNode }) {
+  const t = useTranslations('admin.seo');
+  const host = site.url.replace(/^https?:\/\//, '');
+  // Google cuts titles at about 60 characters and descriptions at about 160.
+  const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+  return (
+    <section className="space-y-4 rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6">
+      <h2 className="flex items-center gap-2 text-sm font-bold">
+        <Search className="size-4 text-accent" /> {t('title')}
+      </h2>
+      <div className="rounded-2xl border border-line bg-white p-4 font-sans dark:bg-white" aria-label={t('previewLabel')}>
+        <p className="truncate text-xs text-[#4d5156]">
+          {host} › article › {slug || '…'}
+        </p>
+        <p className="mt-1 line-clamp-2 text-lg leading-snug text-[#1a0dab]">{title ? cut(`${title} | ${site.name}`, 70) : t('noTitle')}</p>
+        <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-[#4d5156]">{description ? cut(description, 160) : t('noDescription')}</p>
+      </div>
+      {usesSummary && description && <p className="text-xs text-faint">{t('usesSummary')}</p>}
+      {children}
+    </section>
   );
 }

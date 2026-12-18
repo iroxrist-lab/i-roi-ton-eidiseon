@@ -68,6 +68,7 @@ For Supabase Cloud, run these scripts once, in this order, in the SQL Editor. Th
 4. `supabase/new-categories.sql`: the Lifestyle, Αστυνομικά and Social Media categories.
 5. `supabase/admin-mfa.sql`: admin and writer changes require two-factor login. Run it after every admin has signed in once and set up their authenticator app.
 6. `supabase/writers.sql`: the writer role, the "for approval" status, author names on articles and the Team page.
+7. `supabase/seo.sql`: per-article search description, photo alt text and photo caption.
 
 To give someone access to the admin, create the user in Supabase (Authentication → Users). The first admin needs `role = 'admin'` set on their row in `public.profiles`; after that, admins add writers and other admins from the Team page.
 
@@ -77,6 +78,8 @@ The newsroom works at `/admin`. Everyone signs in with a password and a code fro
 
 - **Writers** write their own articles and submit them for approval. They can't publish, and they can't change an article once it's published.
 - **Admins** approve and publish articles, unpublish and delete them, delete any comment from the post page, and add writers and admins on the Team page.
+
+The editor shows a Google preview and lets you write a separate search description, the photo's alt text and a caption or credit. Search engines get a sitemap (`/sitemap.xml`), a Google News sitemap with the last two days (`/news-sitemap.xml`) and an RSS feed (`/feed.xml`).
 
 The editor checks every article before it is published or submitted: a title of 20–120 characters without a final full stop, a summary of 60–300 characters written as full sentences, at least 80 words of text, a category, a main photo and the writer's name. Drafts only need a title. Each published article shows its writer's name.
 

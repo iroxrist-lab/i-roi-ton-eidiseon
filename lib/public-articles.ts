@@ -8,21 +8,34 @@ export type PublicArticle = {
   content: string;
   cover_image_url: string | null;
   published_at: string | null;
+  updated_at: string | null;
   categories: { name: string; slug: string } | null;
   /** Present once supabase/admin-upgrade.sql has been run. */
   question?: string | null;
   statement?: string | null;
   /** Byline; present once supabase/writers.sql has been run. */
   author_name?: string | null;
+  /** Search and sharing fields; present once supabase/seo.sql has been run. */
+  meta_description?: string | null;
+  cover_alt?: string | null;
+  cover_caption?: string | null;
 };
 
-const COLUMNS = 'id,slug,title,excerpt,content,cover_image_url,published_at,categories(name,slug)';
+const COLUMNS = 'id,slug,title,excerpt,content,cover_image_url,published_at,updated_at,categories(name,slug)';
 
 /** Postgres "undefined column": an optional column isn't there yet. */
 const isMissingColumn = (e: { code?: string } | null) => e?.code === '42703';
 
-/** Column lists to try in turn, newest first: author_name (writers.sql), question/statement (admin-upgrade.sql). */
-const COLUMN_SETS = [`${COLUMNS},question,statement,author_name`, `${COLUMNS},question,statement`, COLUMNS];
+/**
+ * Column lists to try in turn, newest first: SEO fields (seo.sql), author_name (writers.sql),
+ * question/statement (admin-upgrade.sql). An older database just gets fewer fields.
+ */
+const COLUMN_SETS = [
+  `${COLUMNS},question,statement,author_name,meta_description,cover_alt,cover_caption`,
+  `${COLUMNS},question,statement,author_name`,
+  `${COLUMNS},question,statement`,
+  COLUMNS,
+];
 
 export async function getPublishedArticles() {
   const supabase = createSupabaseServerClient();
