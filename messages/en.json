@@ -223,7 +223,8 @@
       "posts": "Posts",
       "new": "New post",
       "myPosts": "My articles",
-      "team": "Team"
+      "team": "Team",
+      "categories": "Categories"
     },
     "login": {
       "title": "Sign in",
@@ -318,7 +319,8 @@
       "authorHint": "Shown on the article. For agency copy, enter e.g. “ΑΠΕ-ΜΠΕ”.",
       "authorHintWriter": "Your name, as an admin set it on the Team page.",
       "authorNoName": "No name is set for you yet. Ask an admin to add it on the Team page.",
-      "authorMissing": "To show the writer's name, run supabase/writers.sql once in the Supabase SQL Editor."
+      "authorMissing": "To show the writer's name, run supabase/writers.sql once in the Supabase SQL Editor.",
+      "hiddenCategory": "hidden"
     },
     "errors": {
       "slugTaken": "Another post already uses this address. Change it.",
@@ -434,6 +436,55 @@
       "captionLabel": "Caption or credit (optional)",
       "captionHint": "Shown under the photo.",
       "captionPlaceholder": "e.g. Photo: Eurokinissi"
+    },
+    "categories": {
+      "title": "Categories",
+      "subtitle": "The site's sections: name, colour and order in the menu. A hidden category leaves the menu and the site, but its articles stay published.",
+      "list": "Sections",
+      "orderHint": "The order here is the menu order",
+      "empty": "No categories yet.",
+      "missing": "To change categories here, run supabase/categories.sql once in the Supabase SQL Editor. Until then the list is read-only.",
+      "adminsOnly": "Only admins can see the categories.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Health",
+      "slug": "Address",
+      "slugHint": "Latin lowercase letters, numbers and dashes. It can't change later, as links would break.",
+      "color": "Colour",
+      "changeColor": "Change colour: {name}",
+      "articles": "{count, plural, =0 {no articles} one {# article} other {# articles}}",
+      "hiddenTag": "Hidden",
+      "save": "Save",
+      "hide": "Hide",
+      "show": "Show",
+      "hideHint": "Leaves the menu and the site. Its articles stay published, without a category link.",
+      "showHint": "Returns to the menu and the site.",
+      "delete": "Delete: {name}",
+      "deleteBlocked": "It has articles, so it can't be deleted. Hide it, or move its articles to another category first.",
+      "confirmDelete": "Delete the category “{name}” for good?",
+      "moveUp": "Move up: {name}",
+      "moveDown": "Move down: {name}",
+      "add": "New category",
+      "addSubmit": "Add",
+      "notice": {
+        "live": "It shows on the site within a minute or two.",
+        "saved": "The category “{name}” was saved.",
+        "added": "The category “{name}” was added at the end of the menu.",
+        "hidden": "The category “{name}” is hidden.",
+        "shown": "The category “{name}” shows again.",
+        "deleted": "The category “{name}” was deleted.",
+        "reordered": "The order changed.",
+        "liveNow": "The site is updated."
+      },
+      "errors": {
+        "nameShort": "The name needs at least {min} characters.",
+        "nameLong": "The name can have up to {max} characters.",
+        "nameTaken": "A category with this name already exists.",
+        "slugInvalid": "The address can only have Latin lowercase letters, numbers and dashes.",
+        "slugTaken": "A category with this address already exists.",
+        "inUse": "The category has articles, so it wasn't deleted. Hide it instead.",
+        "noPermission": "You don't have permission for this change.",
+        "invalid": "The value isn't valid."
+      }
     }
   },
   "legal": {

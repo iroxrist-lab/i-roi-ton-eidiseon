@@ -112,7 +112,12 @@ function AdminBar({ email, role, onSignOut }: { email: string; role: Role; onSig
   const tabs = [
     { href: '/admin', label: role === 'writer' ? t('nav.myPosts') : t('nav.posts'), active: pathname === '/admin' || pathname.startsWith('/admin/edit') },
     { href: '/admin/new', label: t('nav.new'), active: pathname === '/admin/new' },
-    ...(role === 'admin' ? [{ href: '/admin/team', label: t('nav.team'), active: pathname === '/admin/team' }] : []),
+    ...(role === 'admin'
+      ? [
+          { href: '/admin/categories', label: t('nav.categories'), active: pathname === '/admin/categories' },
+          { href: '/admin/team', label: t('nav.team'), active: pathname === '/admin/team' },
+        ]
+      : []),
   ];
   return (
     <div className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">

@@ -6,7 +6,7 @@ import { clsx } from 'clsx';
 import { Eye, EyeOff, FileText, ImageOff, Loader2, Pencil, Plus, Search, Send, Trash2 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useAdmin } from './admin-gate';
-import { loadArticles, removeImage, type AdminArticle, type Status } from './data';
+import { loadArticles, refreshSite, removeImage, type AdminArticle, type Status } from './data';
 import { StatusBadge } from './status-badge';
 import { validate } from './validation';
 
@@ -91,7 +91,10 @@ export function Dashboard() {
       .eq('id', row.id)
       .select('id');
     if (error || !data?.length) setNotice({ tone: 'error', text: error?.message ?? t('errors.notAllowed') });
-    else setNotice({ tone: 'ok', text: status === 'published' ? t('notice.published') : t('notice.unpublished') });
+    else {
+      if (status === 'published' || row.status === 'published') await refreshSite(supabase);
+      setNotice({ tone: 'ok', text: status === 'published' ? t('notice.published') : t('notice.unpublished') });
+    }
     await refresh();
     setBusyId(null);
   }
@@ -104,6 +107,7 @@ export function Dashboard() {
     if (error || !data?.length) setNotice({ tone: 'error', text: error?.message ?? t('errors.deleteNotAllowed') });
     else {
       await removeImage(supabase, row.cover_image_url);
+      if (row.status === 'published') await refreshSite(supabase);
       setNotice({ tone: 'ok', text: t('notice.deleted') });
     }
     await refresh();

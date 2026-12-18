@@ -7,8 +7,9 @@ import { ThemeToggle } from './theme-toggle';
 import { MobileMenu } from './mobile-menu';
 import { LocaleSwitcher } from './locale-switcher';
 import { localeSwitchEnabled } from '@/i18n/config';
+import type { SiteCategory } from '@/lib/categories';
 
-export function SiteHeader() {
+export function SiteHeader({ categories }: { categories: SiteCategory[] }) {
   const t = useTranslations('header');
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-xl backdrop-saturate-150">
@@ -25,7 +26,7 @@ export function SiteHeader() {
           <MobileMenu />
         </div>
       </div>
-      <SectionNav />
+      <SectionNav categories={categories} />
     </header>
   );
 }

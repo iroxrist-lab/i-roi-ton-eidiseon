@@ -1,6 +1,35 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-export type Category = { id: string; name: string; slug: string };
+export type Category = { id: string; name: string; slug: string; hidden?: boolean };
+/** A category as the Categories page manages it; needs supabase/categories.sql. */
+export type ManagedCategory = Category & { color: string; position: number; hidden: boolean };
+
+/**
+ * Asks the site to rebuild its cached pages now (app/api/revalidate), after an admin's change that
+ * readers see. Returns false if that failed; the pages then catch up on their own within a minute or two.
+ */
+export async function refreshSite(supabase: SupabaseClient) {
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return false;
+    const res = await fetch('/api/revalidate', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Postgres "undefined column": an optional column isn't there yet. */
+const missingColumn = (e: { code?: string } | null) => e?.code === '42703';
+
+/** Categories in menu order (name order before supabase/categories.sql); `managed` says whether the newer columns exist. */
+export async function loadCategories(supabase: SupabaseClient) {
+  const managed = await supabase.from('categories').select('id,name,slug,color,position,hidden').order('position').order('name');
+  if (!missingColumn(managed.error)) return { rows: (managed.data ?? []) as ManagedCategory[], managed: true, error: managed.error };
+  const basic = await supabase.from('categories').select('id,name,slug').order('name');
+  return { rows: (basic.data ?? []) as Category[], managed: false, error: basic.error };
+}
 /** draft → review (submitted by a writer) → published. 'review' needs supabase/writers.sql. */
 export type Status = 'draft' | 'review' | 'published';
 export type Role = 'admin' | 'writer';

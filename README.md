@@ -2,8 +2,8 @@
 
 A Greek news site built around conversation. Each post can carry a question for readers and a "Where do you stand?" poll. Readers can comment and reply without creating an account.
 
-**Production:** https://i-roi-ton-eidiseon.vercel.app
-**Staging:** https://i-roi-ton-eidiseon-staging.vercel.app
+**Production:** https://www.iroimedia.com
+**Staging:** https://staging.iroimedia.com
 **TikTok:** [@iroi.media](https://www.tiktok.com/@iroi.media)
 
 ## Tech stack
@@ -69,6 +69,7 @@ For Supabase Cloud, run these scripts once, in this order, in the SQL Editor. Th
 5. `supabase/admin-mfa.sql`: admin and writer changes require two-factor login. Run it after every admin has signed in once and set up their authenticator app.
 6. `supabase/writers.sql`: the writer role, the "for approval" status, author names on articles and the Team page.
 7. `supabase/seo.sql`: per-article search description, photo alt text and photo caption.
+8. `supabase/categories.sql`: lets admins manage categories from the Categories page (name, colour, menu order, hidden).
 
 To give someone access to the admin, create the user in Supabase (Authentication → Users). The first admin needs `role = 'admin'` set on their row in `public.profiles`; after that, admins add writers and other admins from the Team page.
 
@@ -78,6 +79,10 @@ The newsroom works at `/admin`. Everyone signs in with a password and a code fro
 
 - **Writers** write their own articles and submit them for approval. They can't publish, and they can't change an article once it's published.
 - **Admins** approve and publish articles, unpublish and delete them, delete any comment from the post page, and add writers and admins on the Team page.
+
+On the Categories page admins add, rename, recolour, reorder and hide the site's sections. A hidden category leaves the menu and its page, but its articles stay published. A category can be deleted only while no article uses it. Its address (`/category/<slug>`) is set when it is created and doesn't change.
+
+Pages are cached for 60 seconds. When an admin publishes, withdraws, edits or deletes a published article, or changes a category, the admin asks the site (`/api/revalidate`, admins only) to rebuild its pages at once.
 
 The editor shows a Google preview and lets you write a separate search description, the photo's alt text and a caption or credit. Search engines get a sitemap (`/sitemap.xml`), a Google News sitemap with the last two days (`/news-sitemap.xml`) and an RSS feed (`/feed.xml`).
 
@@ -113,8 +118,8 @@ The site is Greek-only for now. To turn the language switch back on, set `locale
 
 | Branch | Role | Deploys to |
 | --- | --- | --- |
-| `main` | Production | https://i-roi-ton-eidiseon.vercel.app |
-| `development` | Staging | https://i-roi-ton-eidiseon-staging.vercel.app |
+| `main` | Production | https://www.iroimedia.com |
+| `development` | Staging | https://staging.iroimedia.com |
 | `feature/*`, `fix/*` | Work in progress | A Vercel preview for each pull request |
 
 Workflow:

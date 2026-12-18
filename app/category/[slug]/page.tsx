@@ -3,9 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MessagesSquare } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { categorySlugs, isCategory } from '@/lib/articles';
+import { getCategories, getCategory } from '@/lib/categories';
 import { getPosts } from '@/lib/posts';
-import { categoryDot } from '@/lib/category-style';
 import { PostCard } from '@/components/post-card';
 import { FeedLayout } from '@/components/feed-sidebar';
 
@@ -14,23 +13,27 @@ type Props = { params: Promise<{ slug: string }> };
 // Built once and reused for 60 seconds, so a post published from /admin shows within a minute.
 export const revalidate = 60;
 
-export function generateStaticParams() {
-  return categorySlugs.map((slug) => ({ slug }));
+// Built ahead of time for today's categories; one added later is built on its first visit.
+export async function generateStaticParams() {
+  return (await getCategories()).map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  if (!isCategory(slug)) return {};
+  const category = await getCategory(slug);
+  if (!category) return {};
   const t = await getTranslations();
-  const name = t(`categories.${slug}`);
+  const { name } = category;
   return { title: name, description: t('category.description', { name }), alternates: { canonical: `/category/${slug}` } };
 }
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
-  if (!isCategory(slug)) notFound();
+  // Unknown and hidden categories have no page.
+  const category = await getCategory(slug);
+  if (!category) notFound();
   const [t, all] = await Promise.all([getTranslations(), getPosts()]);
-  const name = t(`categories.${slug}`);
+  const { name } = category;
   const posts = all.filter((p) => p.categorySlug === slug);
 
   return (
@@ -39,7 +42,7 @@ export default async function CategoryPage({ params }: Props) {
         <header className="rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8">
           <p className="eyebrow">{t('category.eyebrow')}</p>
           <h1 className="headline mt-2 flex items-center gap-3 text-2xl sm:text-3xl">
-            <span aria-hidden className={`size-3 rounded-full ${categoryDot[slug]}`} />
+            <span aria-hidden className="size-3 rounded-full" style={{ backgroundColor: category.color }} />
             {name}
           </h1>
           <p className="mt-2 text-muted">{t('category.description', { name })}</p>
