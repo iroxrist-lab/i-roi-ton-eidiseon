@@ -10,7 +10,7 @@ export function ArticleMeta({ post, className }: { post: Post; className?: strin
     <div className={clsx('flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs', className)}>
       {post.categoryName && (
         <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-          <span aria-hidden className={clsx('size-1.5 rounded-full', post.dot)} />
+          <span aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: post.color }} />
           {post.categoryName}
         </span>
       )}

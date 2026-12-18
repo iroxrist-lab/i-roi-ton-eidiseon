@@ -4,17 +4,17 @@ import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
 import { Search, SearchX, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { categorySlugs, type CategorySlug } from '@/lib/articles';
+import type { SiteCategory } from '@/lib/categories';
 import type { Post } from '@/lib/posts';
 import { ArticleRow } from '@/components/article-card';
 import { PageHeader } from '@/components/page-header';
 
 const normalize = (s: string) => s.toLocaleLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
-export function SearchClient({ posts, initialQuery = '' }: { posts: Post[]; initialQuery?: string }) {
+export function SearchClient({ posts, categories, initialQuery = '' }: { posts: Post[]; categories: SiteCategory[]; initialQuery?: string }) {
   const t = useTranslations();
   const [q, setQ] = useState(initialQuery);
-  const [cat, setCat] = useState<CategorySlug | null>(null);
+  const [cat, setCat] = useState<string | null>(null);
 
   const results = useMemo(() => {
     const term = normalize(q.trim());
@@ -27,9 +27,9 @@ export function SearchClient({ posts, initialQuery = '' }: { posts: Post[]; init
   }, [q, cat, posts]);
 
   const filtering = q.trim() || cat;
-  const chips: { slug: CategorySlug | null; label: string }[] = [
+  const chips: { slug: string | null; label: string }[] = [
     { slug: null, label: t('search.allCategories') },
-    ...categorySlugs.map((slug) => ({ slug, label: t(`categories.${slug}`) })),
+    ...categories.map((c) => ({ slug: c.slug, label: c.name })),
   ];
 
   return (

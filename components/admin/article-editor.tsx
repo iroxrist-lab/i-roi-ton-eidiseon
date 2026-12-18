@@ -9,7 +9,7 @@ import { useTranslations } from 'next-intl';
 import { slugify } from '@/lib/slugify';
 import { site } from '@/lib/site';
 import { useAdmin, inputClass } from './admin-gate';
-import { BUCKET, IMAGE_TYPES, MAX_IMAGE_BYTES, loadArticles, removeImage, type AdminArticle, type Category, type Status } from './data';
+import { BUCKET, IMAGE_TYPES, MAX_IMAGE_BYTES, loadArticles, loadCategories, refreshSite, removeImage, type AdminArticle, type Category, type Status } from './data';
 import { StatusBadge } from './status-badge';
 import { FIELD_ORDER, LIMITS, tidyLine, tidyText, validate, wordCount, type Field as FieldName, type Problem, type Problems } from './validation';
 const NO_ID = '00000000-0000-0000-0000-000000000000';
@@ -123,13 +123,13 @@ export function ArticleEditor({ id }: { id?: string }) {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [{ rows, hasExtras, hasAuthor, hasSeo }, cats] = await Promise.all([loadArticles(supabase, id ?? NO_ID), supabase.from('categories').select('id,name,slug').order('name')]);
+      const [{ rows, hasExtras, hasAuthor, hasSeo }, cats] = await Promise.all([loadArticles(supabase, id ?? NO_ID), loadCategories(supabase)]);
       if (!alive) return;
       setHasExtras(hasExtras);
       setHasAuthor(hasAuthor);
       setHasSeo(hasSeo);
       setAuthor(displayName);
-      setCategories((cats.data ?? []) as Category[]);
+      setCategories(cats.rows);
       const a = rows[0];
       if (id && !a) setNotFound(true);
       if (a) {
@@ -260,6 +260,8 @@ export function ArticleEditor({ id }: { id?: string }) {
       if (!res.data?.length) throw new Error(t('errors.notAllowed'));
 
       if (original?.cover_image_url && original.cover_image_url !== cover) await removeImage(supabase, original.cover_image_url);
+      // Readers see it (or stop seeing it): update the site now.
+      if (isAdmin && (status === 'published' || original?.status === 'published')) await refreshSite(supabase);
       setDirty(false);
       sessionStorage.setItem('admin-flash', t(`notice.saved.${status}`));
       router.push('/admin');
@@ -279,6 +281,7 @@ export function ArticleEditor({ id }: { id?: string }) {
       return;
     }
     await removeImage(supabase, original.cover_image_url);
+    if (original.status === 'published') await refreshSite(supabase);
     setDirty(false);
     sessionStorage.setItem('admin-flash', t('notice.deleted'));
     router.push('/admin');
@@ -541,9 +544,10 @@ export function ArticleEditor({ id }: { id?: string }) {
               className={clsx(inputClass, 'h-11', invalid(msg(shown.category)))}
             >
               <option value="">{t('editor.chooseCategory')}</option>
-              {categories.map((c) => (
+              {/* Hidden categories can't be picked, but an article already in one keeps it. */}
+              {categories.filter((c) => !c.hidden || c.id === categoryId).map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {c.hidden ? `${c.name} (${t('editor.hiddenCategory')})` : c.name}
                 </option>
               ))}
             </select>

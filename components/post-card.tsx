@@ -33,12 +33,12 @@ export function PostCard({ post: a, priority, className }: { post: Post; priorit
               href={`/category/${a.categorySlug}`}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted transition-colors hover:border-ink hover:text-ink"
             >
-              <span aria-hidden className={clsx('size-1.5 rounded-full', a.dot)} />
+              <span aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: a.color }} />
               {a.categoryName}
             </Link>
           ) : (
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted">
-              <span aria-hidden className={clsx('size-1.5 rounded-full', a.dot)} />
+              <span aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: a.color }} />
               {a.categoryName}
             </span>
           ))}

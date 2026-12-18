@@ -129,7 +129,7 @@ export default async function ArticlePage({ params }: Props) {
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold">
                   {post.categoryName && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 text-brand-ink">
-                      <span aria-hidden className={`size-1.5 rounded-full ${post.dot}`} />
+                      <span aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: post.color }} />
                       {post.categoryName}
                     </span>
                   )}
@@ -250,7 +250,7 @@ function RelatedList({ posts }: { posts: Post[] }) {
             </Link>
             {p.categoryName && (
               <p className="mt-1 flex items-center gap-1.5 text-xs text-faint">
-                <span aria-hidden className={`size-1.5 rounded-full ${p.dot}`} />
+                <span aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: p.color }} />
                 {p.categoryName}
               </p>
             )}

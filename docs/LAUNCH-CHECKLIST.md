@@ -37,17 +37,17 @@ Already in place: comment rate limits, security headers, error and 404 pages, si
 ### Admin panel
 - [x] **Writer role, field checks and author names** on articles.
 - [ ] **Comments moderation page:** all recent comments in one list, with delete and ban-device actions.
-- [ ] **Categories page:** add, rename and hide categories without SQL.
+- [x] **Categories page:** add, rename, recolour, reorder and hide categories without SQL (`supabase/categories.sql`).
 - [ ] **Rich text in the post body:** bold, links, sub-headings, quotes, and embedded images and videos.
 - [ ] **Preview** a post before publishing.
 - [ ] **Scheduled publishing:** set the date and time a post goes live.
-- [ ] **SEO fields per post:** share image, meta description and image alt text.
+- [x] **SEO fields per post:** meta description, image alt text and caption (`supabase/seo.sql`).
 
 ### Production
 - [x] **Analytics:** Google Tag Manager behind a cookie consent banner. Still to do in Tag Manager: add the GA4 tag and publish the container.
 - [ ] **Error tracking:** for example Sentry.
-- [ ] **Google Search Console and Google News:** submit `/sitemap.xml`.
-- [ ] **Cache article pages** for about 60 seconds instead of `force-dynamic`.
+- [ ] **Google Search Console and Google News:** submit `/sitemap.xml` and `/news-sitemap.xml`; add `/feed.xml` in Google News Publisher Center.
+- [x] **Cache pages** for 60 seconds instead of building them on every visit, and run Vercel functions in Frankfurt next to the database.
 - [ ] **Uptime monitoring:** for example UptimeRobot.
 
 ## P2: Growth
