@@ -3,7 +3,9 @@ import { BookOpen, Flame, MessagesSquare, Vote } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { hottest } from '@/lib/conversations';
 import type { Post } from '@/lib/posts';
+import { getCategories } from '@/lib/categories';
 import { CommentCount } from './conversation/comment-count';
+import { CategoryLinks } from './nav-links';
 
 export function HotConversations({ posts }: { posts: Post[] }) {
   const t = useTranslations();
@@ -71,14 +73,24 @@ function RailFooter() {
   );
 }
 
-/** The feed frame: posts | conversations. Sections are in the header bar. */
-export function FeedLayout({ posts, children }: { posts: Post[]; children: React.ReactNode }) {
+/**
+ * The feed frame: categories | posts | conversations. The categories column shows from laptop width
+ * (smaller screens have them in the ☰ menu); the conversations column needs a wide screen and
+ * otherwise follows the feed.
+ */
+export async function FeedLayout({ posts, children }: { posts: Post[]; children: React.ReactNode }) {
+  const categories = await getCategories();
   return (
     <div className="container-page py-6 sm:py-8">
-      <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] xl:gap-12">
-        <div className="mx-auto w-full max-w-2xl min-w-0">{children}</div>
+      <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[12.5rem_minmax(0,1fr)] xl:max-w-7xl xl:grid-cols-[12.5rem_minmax(0,1fr)_19rem] xl:gap-10">
         <aside className="hidden lg:block">
-          <div className="sticky top-32 space-y-5">
+          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-4 scrollbar-none">
+            <CategoryLinks categories={categories} variant="sidebar" />
+          </div>
+        </aside>
+        <div className="mx-auto w-full max-w-2xl min-w-0">{children}</div>
+        <aside className="hidden xl:block">
+          <div className="sticky top-24 space-y-5">
             {posts.length > 0 && <HotConversations posts={posts} />}
             <HowItWorks />
             <RailFooter />
