@@ -17,15 +17,20 @@ import { PostImage } from '@/components/post-image';
 
 type Props = { params: Promise<{ slug: string }> };
 
-// Posts can be published from /admin at any time, so always load the latest.
-export const dynamic = 'force-dynamic';
+// Built once and reused for 60 seconds, so a post published from /admin shows within a minute.
+export const revalidate = 60;
+
+// No articles are built ahead of time: each is built on its first visit, then cached as above.
+export function generateStaticParams() {
+  return [];
+}
 
 const minutesToRead = (text: string) => Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 200));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost((await params).slug);
   if (!post) return {};
-  const description = post.summary || post.title;
+  const description = post.description;
   const path = `/article/${post.slug}`;
   const images = post.image ? [{ url: post.image, alt: post.imageAlt }] : undefined;
   return {
@@ -38,6 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: path,
       publishedTime: post.date,
+      modifiedTime: post.updated,
+      section: post.categoryName ?? undefined,
+      authors: post.author ? [post.author] : undefined,
       images,
     },
     twitter: {
@@ -69,10 +77,11 @@ export default async function ArticlePage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
     headline: post.title,
-    description: post.summary || post.title,
+    description: post.description,
     image: post.image ? [post.image] : undefined,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: post.updated,
+    articleSection: post.categoryName ?? undefined,
     inLanguage: locale,
     mainEntityOfPage: url,
     author: [post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: author }],
@@ -169,7 +178,7 @@ export default async function ArticlePage({ params }: Props) {
                   <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-subtle">
                     <PostImage src={post.image} alt={post.imageAlt} priority sizes="(min-width: 1280px) 800px, (min-width: 1024px) 66vw, 100vw" />
                   </div>
-                  <figcaption className="mt-3 text-xs leading-relaxed text-faint">{post.imageAlt}</figcaption>
+                  {post.imageCaption && <figcaption className="mt-3 text-xs leading-relaxed text-faint">{post.imageCaption}</figcaption>}
                 </figure>
               )}
 
