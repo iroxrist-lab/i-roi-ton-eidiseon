@@ -16,6 +16,10 @@ export type AdminArticle = {
   author_id: string | null;
   /** Byline shown on the article. Only present once supabase/writers.sql has been run. */
   author_name?: string | null;
+  /** Search and sharing fields. Only present once supabase/seo.sql has been run. */
+  meta_description?: string | null;
+  cover_alt?: string | null;
+  cover_caption?: string | null;
   status: Status;
   published_at: string | null;
   created_at: string;
@@ -36,8 +40,8 @@ const BASE_COLUMNS = 'id,title,slug,excerpt,content,cover_image_url,category_id,
 const isMissingColumn = (e: { code?: string } | null) => e?.code === '42703';
 
 /**
- * Loads articles, with the optional columns the database has: question/statement (admin-upgrade.sql)
- * and author_name (writers.sql).
+ * Loads articles, with the optional columns the database has: question/statement (admin-upgrade.sql),
+ * author_name (writers.sql) and the search fields (seo.sql).
  */
 export async function loadArticles(supabase: SupabaseClient, id?: string) {
   const run = (columns: string) => {
@@ -46,7 +50,12 @@ export async function loadArticles(supabase: SupabaseClient, id?: string) {
   };
   let hasExtras = true;
   let hasAuthor = true;
-  let res = await run(`${BASE_COLUMNS},question,statement,author_name`);
+  let hasSeo = true;
+  let res = await run(`${BASE_COLUMNS},question,statement,author_name,meta_description,cover_alt,cover_caption`);
+  if (isMissingColumn(res.error)) {
+    hasSeo = false;
+    res = await run(`${BASE_COLUMNS},question,statement,author_name`);
+  }
   if (isMissingColumn(res.error)) {
     hasAuthor = false;
     res = await run(`${BASE_COLUMNS},question,statement`);
@@ -55,7 +64,7 @@ export async function loadArticles(supabase: SupabaseClient, id?: string) {
     hasExtras = false;
     res = await run(BASE_COLUMNS);
   }
-  return { rows: (res.data ?? []) as unknown as AdminArticle[], error: res.error, hasExtras, hasAuthor };
+  return { rows: (res.data ?? []) as unknown as AdminArticle[], error: res.error, hasExtras, hasAuthor, hasSeo };
 }
 
 /** The storage path of an image uploaded to our bucket, or null for outside URLs. */

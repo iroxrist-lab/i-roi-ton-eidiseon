@@ -359,7 +359,8 @@
       "content": "Text",
       "author": "Writer's name",
       "category": "Category",
-      "image": "Main photo"
+      "image": "Main photo",
+      "coverAlt": "Photo description"
     },
     "validation": {
       "fixFields": "Fix the marked fields.",
@@ -381,7 +382,10 @@
       "imageRequired": "Add a main photo.",
       "authorRequired": "Enter the writer's name.",
       "authorTooLong": "The name must be {max} characters or fewer.",
-      "tooLong": "{max} characters or fewer."
+      "tooLong": "{max} characters or fewer.",
+      "metaTooShort": "The description needs at least {min} characters, or leave it empty.",
+      "metaTooLong": "The description must be {max} characters or fewer.",
+      "coverAltRequired": "Describe what the photo shows."
     },
     "team": {
       "title": "Team",
@@ -415,6 +419,21 @@
         "ownRole": "You can't change your own role.",
         "nameTooLong": "The name must be 80 characters or fewer."
       }
+    },
+    "seo": {
+      "title": "Google preview",
+      "previewLabel": "How it will look in search results",
+      "noTitle": "The article title",
+      "noDescription": "The article description will appear here.",
+      "usesSummary": "The summary is used. Write a separate description below if you want different text on Google.",
+      "metaLabel": "Description for Google and shares (optional)",
+      "metaHint": "{min}–{max} characters. If empty, the summary is used.",
+      "altLabel": "What the photo shows",
+      "altHint": "For people who can't see the image, and for Google Images. Describe it; don't repeat the title.",
+      "altPlaceholder": "e.g. People walk across the new footbridge over the Ilisos",
+      "captionLabel": "Caption or credit (optional)",
+      "captionHint": "Shown under the photo.",
+      "captionPlaceholder": "e.g. Photo: Eurokinissi"
     }
   },
   "legal": {

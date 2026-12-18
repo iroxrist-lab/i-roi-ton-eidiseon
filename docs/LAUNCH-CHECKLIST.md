@@ -1,4 +1,4 @@
-# Launch checklist: Η Ροή των Ειδήσεων
+# Launch checklist: Η Ροή
 
 What the site needs to run in production and look professional. Tick items off as they are done.
 
@@ -7,19 +7,17 @@ Priorities:
 - **P1**: within the first month.
 - **P2**: growth.
 
-Already in place: comment rate limits, security headers, error and 404 pages, sitemap and robots.txt, admin access by role, and cleanup of replaced images.
+Already in place: comment rate limits, security headers, error and 404 pages, sitemap and robots.txt, admin access by role, cleanup of replaced images, and a Docker setup for self-hosting (`docs/SELF-HOSTING.md`).
 
 ## P0: Before launch
 
 ### Production and infrastructure
-- [ ] **Fix Vercel deploys.** Deploys from the Git author `Giannadimi` are blocked. Add that account to the Vercel project, or connect Vercel to the GitHub account that pushes.
-- [ ] **Connect the Porkbun domain.**
-  - In Vercel, go to Settings → Domains and add the domain and `www`.
-  - In Porkbun DNS, delete the parking records. Add an A record `@` → `76.76.21.21` and a CNAME `www` → `cname.vercel-dns.com`.
-- [ ] **Set the production environment variables** in Vercel (Production), then redeploy:
-  - `NEXT_PUBLIC_SITE_URL` = `https://<domain>`
-  - `NEXT_PUBLIC_CONTACT_EMAIL` = the public contact address
-- [ ] **Run `supabase/new-categories.sql`** in the Supabase SQL Editor. It adds Lifestyle, Αστυνομικά and Social Media.
+- [x] **Fix Vercel deploys.** The repository is public, so deploys from any author run.
+- [x] **Connect the Porkbun domain.** www.iroimedia.com (production, `main`), iroimedia.com redirects to it, staging.iroimedia.com (`development`).
+- [x] **`NEXT_PUBLIC_SITE_URL`** set in Vercel for Production and Preview.
+- [ ] **Contact email.** Create `info@iroimedia.com` (Porkbun → Email Forwarding), set `NEXT_PUBLIC_CONTACT_EMAIL` in Vercel (Production and Preview) and redeploy.
+- [x] **Run `supabase/new-categories.sql`.** Lifestyle, Αστυνομικά and Social Media are live.
+- [ ] **Redirect or remove the old address** `i-roi-ton-eidiseon.vercel.app` (Vercel → Settings → Domains → redirect to www.iroimedia.com).
 - [x] **Remove the sample posts, sample comments and "demo" notices.**
 - [x] **Make the contact page real.** It shows the email from `NEXT_PUBLIC_CONTACT_EMAIL`.
 - [ ] **Keep Supabase from pausing.** Free projects pause after 7 days without activity. Upgrade to Pro, which also adds daily backups.
@@ -31,12 +29,13 @@ Already in place: comment rate limits, security headers, error and 404 pages, si
 - [ ] **Fill in the publisher details** in `lib/site.ts` (`publisher`), then have the legal texts checked by a lawyer.
 
 ### Admin security
-- [ ] **Turn on two-factor login (MFA)** for admin accounts in Supabase, or at least use strong passwords.
-- [ ] **Check the admin list.** Only the right accounts should have `role = 'admin'` in `public.profiles`.
+- [x] **Two-factor login** for admins and writers (`supabase/admin-mfa.sql`). Accounts can be exempted from the SQL Editor only.
+- [x] **Roles and the Team page:** writers submit, admins publish (`supabase/writers.sql`). Check the Team page lists only the right people.
 
 ## P1: First month
 
 ### Admin panel
+- [x] **Writer role, field checks and author names** on articles.
 - [ ] **Comments moderation page:** all recent comments in one list, with delete and ban-device actions.
 - [ ] **Categories page:** add, rename and hide categories without SQL.
 - [ ] **Rich text in the post body:** bold, links, sub-headings, quotes, and embedded images and videos.
@@ -45,14 +44,14 @@ Already in place: comment rate limits, security headers, error and 404 pages, si
 - [ ] **SEO fields per post:** share image, meta description and image alt text.
 
 ### Production
-- [ ] **Analytics:** Vercel Analytics or Plausible. Google Analytics would also need a cookie banner.
+- [x] **Analytics:** Google Tag Manager behind a cookie consent banner. Still to do in Tag Manager: add the GA4 tag and publish the container.
 - [ ] **Error tracking:** for example Sentry.
 - [ ] **Google Search Console and Google News:** submit `/sitemap.xml`.
 - [ ] **Cache article pages** for about 60 seconds instead of `force-dynamic`.
 - [ ] **Uptime monitoring:** for example UptimeRobot.
 
 ## P2: Growth
-- [ ] Multiple authors and editors with roles (editor vs admin), and an author name on each post.
+- [x] Multiple authors with roles (writer vs admin), and an author name on each post.
 - [ ] Tags, related articles and "most read".
 - [ ] Breaking-news banner managed from the admin.
 - [ ] Newsletter sign-up.

@@ -54,6 +54,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={locale} suppressHydrationWarning className={manrope.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* In the head of every page (pages that set their own alternates would drop it from metadata). */}
+        <link rel="alternate" type="application/rss+xml" title={site.name} href="/feed.xml" />
       </head>
       <body id="top" className="flex flex-col">
         <NextIntlClientProvider>

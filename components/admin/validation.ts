@@ -8,11 +8,14 @@ export const LIMITS = {
   excerpt: { min: 60, max: 300 },
   contentWords: 80,
   author: 80,
+  metaDescription: { min: 70, max: 160 },
+  coverAlt: 150,
+  coverCaption: 200,
   question: 200,
   statement: 200,
 } as const;
 
-export type Field = 'title' | 'slug' | 'excerpt' | 'content' | 'category' | 'image' | 'author' | 'question' | 'statement';
+export type Field = 'title' | 'slug' | 'excerpt' | 'content' | 'category' | 'image' | 'coverAlt' | 'coverCaption' | 'author' | 'metaDescription' | 'question' | 'statement';
 /** A message key under admin.validation, with its values. */
 export type Problem = { key: string; values?: Record<string, number> };
 export type Problems = Partial<Record<Field, Problem>>;
@@ -27,6 +30,11 @@ export type Draft = {
   author: string;
   /** False when the database has no author_name column yet (writers.sql not run). */
   authorEnabled: boolean;
+  metaDescription: string;
+  coverAlt: string;
+  coverCaption: string;
+  /** False when the database has no search fields yet (seo.sql not run). */
+  seoEnabled: boolean;
   question: string;
   statement: string;
 };
@@ -90,10 +98,21 @@ export function validate(d: Draft, complete: boolean): Problems {
     if (d.authorEnabled && !author) p.author = { key: 'authorRequired' };
   }
   if (author.length > LIMITS.author) p.author = { key: 'authorTooLong', values: { max: LIMITS.author } };
+
+  if (d.seoEnabled) {
+    // The Google description is optional (the summary is used instead), but when written it should fit.
+    const meta = tidyLine(d.metaDescription);
+    if (meta.length > LIMITS.metaDescription.max) p.metaDescription = { key: 'metaTooLong', values: { max: LIMITS.metaDescription.max } };
+    else if (complete && meta && meta.length < LIMITS.metaDescription.min) p.metaDescription = { key: 'metaTooShort', values: { min: LIMITS.metaDescription.min } };
+    const alt = tidyLine(d.coverAlt);
+    if (alt.length > LIMITS.coverAlt) p.coverAlt = { key: 'tooLong', values: { max: LIMITS.coverAlt } };
+    else if (complete && d.hasImage && !alt) p.coverAlt = { key: 'coverAltRequired' };
+    if (tidyLine(d.coverCaption).length > LIMITS.coverCaption) p.coverCaption = { key: 'tooLong', values: { max: LIMITS.coverCaption } };
+  }
   if (d.question.trim().length > LIMITS.question) p.question = { key: 'tooLong', values: { max: LIMITS.question } };
   if (d.statement.trim().length > LIMITS.statement) p.statement = { key: 'tooLong', values: { max: LIMITS.statement } };
   return p;
 }
 
 /** The order fields appear in the editor, to focus the first one with a problem. */
-export const FIELD_ORDER: Field[] = ['title', 'slug', 'excerpt', 'content', 'author', 'category', 'image', 'question', 'statement'];
+export const FIELD_ORDER: Field[] = ['title', 'slug', 'excerpt', 'content', 'metaDescription', 'author', 'category', 'image', 'coverAlt', 'coverCaption', 'question', 'statement'];
