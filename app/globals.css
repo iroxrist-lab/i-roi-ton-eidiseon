@@ -58,7 +58,7 @@
   html {
     @apply bg-canvas text-ink antialiased;
     -webkit-tap-highlight-color: transparent;
-    scroll-padding-top: 7rem;
+    scroll-padding-top: 5rem;
   }
 
   body {

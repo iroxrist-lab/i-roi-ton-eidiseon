@@ -7,18 +7,19 @@ import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
 import { Info, Mail, Menu, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useIsActive } from './nav-links';
+import { CategoryLinks, useIsActive } from './nav-links';
 import { Logo } from './logo';
 import { LocaleSwitcher } from './locale-switcher';
 import { localeSwitchEnabled } from '@/i18n/config';
+import type { SiteCategory } from '@/lib/categories';
 
-export function MobileMenu() {
+/** The ☰ drawer on small screens: the categories (the left column on wide screens), then search, about and contact. */
+export function MobileMenu({ categories }: { categories: SiteCategory[] }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
   const isActive = useIsActive();
   const t = useTranslations();
-  // Sections live in the bar under the header, so the menu only holds the rest.
   const items = [
     { href: '/search', label: t('nav.search'), icon: Search },
     { href: '/about', label: t('nav.about'), icon: Info },
@@ -66,7 +67,9 @@ export function MobileMenu() {
                   <X className="size-5" />
                 </button>
               </div>
-              <ul className="flex-1 overflow-y-auto p-3">
+              <div className="flex-1 overflow-y-auto p-3">
+                <CategoryLinks categories={categories} variant="drawer" />
+                <ul className="mt-3 border-t border-line pt-3">
                 {items.map((item) => (
                   <li key={item.href}>
                     <Link
@@ -80,8 +83,9 @@ export function MobileMenu() {
                       {item.label}
                     </Link>
                   </li>
-                ))}
-              </ul>
+                  ))}
+                </ul>
+              </div>
               {localeSwitchEnabled && (
                 <div className="flex items-center justify-between border-t border-line px-5 py-4 text-sm text-muted">
                   {t('header.language')}

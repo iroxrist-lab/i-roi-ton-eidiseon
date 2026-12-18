@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Logo } from './logo';
-import { SectionNav } from './nav-links';
 import { ThemeToggle } from './theme-toggle';
 import { PushButton } from './push-button';
 import { MobileMenu } from './mobile-menu';
@@ -25,10 +24,9 @@ export function SiteHeader({ categories }: { categories: SiteCategory[] }) {
           </div>
           <PushButton />
           <ThemeToggle />
-          <MobileMenu />
+          <MobileMenu categories={categories} />
         </div>
       </div>
-      <SectionNav categories={categories} />
     </header>
   );
 }
