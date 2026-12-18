@@ -8,6 +8,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteChrome } from '@/components/site-chrome';
 import { Analytics } from '@/components/analytics';
 import { ServiceWorkerRegister } from '@/components/service-worker-register';
+import { getCategories } from '@/lib/categories';
 import { site } from '@/lib/site';
 
 // One rounded, geometric family for text and headlines.
@@ -43,12 +44,15 @@ export const viewport: Viewport = {
   ],
 };
 
+// The menu and footer list the categories from /admin/categories: pages without their own
+// setting pick up changes within a minute.
+export const revalidate = 60;
+
 // Applies the saved/system theme before paint to avoid a flash of the wrong theme.
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const locale = await getLocale();
-  const t = await getTranslations('common');
+  const [locale, t, categories] = await Promise.all([getLocale(), getTranslations('common'), getCategories()]);
 
   return (
     <html lang={locale} suppressHydrationWarning className={manrope.variable}>
@@ -67,13 +71,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </a>
           <ServiceWorkerRegister />
           <SiteChrome>
-            <SiteHeader />
+            <SiteHeader categories={categories} />
           </SiteChrome>
           <div id="main" className="flex-1">
             {children}
           </div>
           <SiteChrome>
-            <SiteFooter />
+            <SiteFooter categories={categories} />
           </SiteChrome>
           <Analytics />
         </NextIntlClientProvider>

@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
 import { useTranslations } from 'next-intl';
-import { Cpu, Globe2, Landmark, LayoutGrid, MessageSquareHeart, MapPin, Palette, ShieldAlert, Sparkles, TrendingUp, Trophy, Users, type LucideIcon } from 'lucide-react';
-import { categorySlugs, type CategorySlug } from '@/lib/articles';
+import { Cpu, Globe2, Hash, Landmark, LayoutGrid, MessageSquareHeart, MapPin, Palette, ShieldAlert, Sparkles, TrendingUp, Trophy, Users, type LucideIcon } from 'lucide-react';
+import type { SiteCategory } from '@/lib/categories';
 
-const icons: Record<CategorySlug, LucideIcon> = {
+/** Phone-only icons for the original sections; categories added from the admin get a #. */
+const icons: Record<string, LucideIcon> = {
   ellada: MapPin,
   kosmos: Globe2,
   politiki: Landmark,
@@ -28,14 +29,14 @@ export function useIsActive() {
 }
 
 /** The one place the sections live: a tab bar under the header, scrollable on small screens. */
-export function SectionNav() {
+export function SectionNav({ categories }: { categories: SiteCategory[] }) {
   const t = useTranslations();
   const pathname = usePathname();
   const isActive = useIsActive();
   const list = useRef<HTMLUListElement>(null);
   const items = [
     { href: '/', label: t('feed.allTopics'), Icon: LayoutGrid },
-    ...categorySlugs.map((slug) => ({ href: `/category/${slug}`, label: t(`categories.${slug}`), Icon: icons[slug] })),
+    ...categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name, Icon: icons[c.slug] ?? Hash })),
   ];
 
   // On phones, bring the current section into view.

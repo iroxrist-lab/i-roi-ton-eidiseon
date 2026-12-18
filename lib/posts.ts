@@ -2,8 +2,8 @@
 // Articles published from /admin (Supabase).
 import { cache } from 'react';
 import { getTranslations } from 'next-intl/server';
-import { isCategory } from './articles';
-import { categoryDot } from './category-style';
+import { getCategories, type SiteCategory } from './categories';
+import { defaultCategoryColor } from './category-style';
 import { getCommentCounts, getPublishedArticles, type PublicArticle } from './public-articles';
 
 export type Post = {
@@ -24,11 +24,11 @@ export type Post = {
   date: string;
   /** Last edit, ISO date-time. */
   updated: string;
-  /** Our topic slug, when the post's category is one of the site's topics (used for links and topic pages). */
+  /** The category's slug when it is shown on the site (used for links and category pages); null for a hidden one. */
   categorySlug: string | null;
   categoryName: string | null;
-  /** Tailwind class for the category colour dot. */
-  dot: string;
+  /** Colour of the category dot (hex). */
+  color: string;
   /** Question for the audience. */
   question: string;
   /** Statement for the "Where do you stand?" poll, if the post has one. */
@@ -39,9 +39,9 @@ export type Post = {
   author: string | null;
 };
 
-function fromAdmin(a: PublicArticle, defaultQuestion: string): Post {
+function fromAdmin(a: PublicArticle, defaultQuestion: string, categories: Map<string, SiteCategory>): Post {
   const cat = a.categories;
-  const known = cat && isCategory(cat.slug) ? cat.slug : null;
+  const known = cat ? categories.get(cat.slug) : undefined;
   return {
     id: a.id,
     slug: a.slug,
@@ -54,9 +54,9 @@ function fromAdmin(a: PublicArticle, defaultQuestion: string): Post {
     imageCaption: a.cover_caption?.trim() || null,
     date: a.published_at ?? new Date(0).toISOString(),
     updated: a.updated_at ?? a.published_at ?? new Date(0).toISOString(),
-    categorySlug: known,
+    categorySlug: known?.slug ?? null,
     categoryName: cat?.name ?? null,
-    dot: known ? categoryDot[known] : 'bg-accent',
+    color: known?.color ?? defaultCategoryColor,
     question: a.question?.trim() || defaultQuestion,
     statement: a.statement?.trim() || null,
     commentCount: 0,
@@ -65,8 +65,9 @@ function fromAdmin(a: PublicArticle, defaultQuestion: string): Post {
 }
 
 export const getPosts = cache(async (): Promise<Post[]> => {
-  const [published, t] = await Promise.all([getPublishedArticles(), getTranslations('feed')]);
-  const posts = published.map((a) => fromAdmin(a, t('defaultQuestion')));
+  const [published, t, categories] = await Promise.all([getPublishedArticles(), getTranslations('feed'), getCategories()]);
+  const bySlug = new Map(categories.map((c) => [c.slug, c]));
+  const posts = published.map((a) => fromAdmin(a, t('defaultQuestion'), bySlug));
   const counts = await getCommentCounts(posts.map((p) => p.slug));
   return posts.map((p) => ({ ...p, commentCount: counts.get(p.slug) ?? 0 }));
 });

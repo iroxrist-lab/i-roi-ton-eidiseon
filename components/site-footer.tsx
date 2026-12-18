@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { categorySlugs } from '@/lib/articles';
+import type { SiteCategory } from '@/lib/categories';
 import { site } from '@/lib/site';
 import { Logo } from './logo';
 import { TikTokIcon } from './tiktok-icon';
@@ -9,7 +9,7 @@ import { CookieSettingsButton } from './analytics';
 
 const linkClass = 'text-white/60 transition-colors hover:text-white';
 
-export function SiteFooter() {
+export function SiteFooter({ categories }: { categories: SiteCategory[] }) {
   const t = useTranslations();
   return (
     <footer className="mt-24 bg-brand-strong text-white/60">
@@ -24,9 +24,9 @@ export function SiteFooter() {
         <div>
           <h2 className="text-xs font-semibold tracking-[0.14em] text-white uppercase">{t('footer.sections')}</h2>
           <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-            {categorySlugs.map((slug) => (
-              <li key={slug}>
-                <Link href={`/category/${slug}`} className={linkClass}>{t(`categories.${slug}`)}</Link>
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/category/${c.slug}`} className={linkClass}>{c.name}</Link>
               </li>
             ))}
           </ul>
