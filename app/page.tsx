@@ -28,7 +28,7 @@ export default async function Home() {
         </div>
 
         {/* On screens without the right column, show it after the feed. */}
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:hidden">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:hidden">
           {posts.length > 0 && <HotConversations posts={posts} />}
           <HowItWorks />
         </div>

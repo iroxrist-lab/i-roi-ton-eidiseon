@@ -1,82 +1,57 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
 import { useTranslations } from 'next-intl';
-import { Cpu, Globe2, Hash, Landmark, LayoutGrid, MessageSquareHeart, MapPin, Palette, ShieldAlert, Sparkles, TrendingUp, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
 import type { SiteCategory } from '@/lib/categories';
-
-/** Phone-only icons for the original sections; categories added from the admin get a #. */
-const icons: Record<string, LucideIcon> = {
-  ellada: MapPin,
-  kosmos: Globe2,
-  politiki: Landmark,
-  oikonomia: TrendingUp,
-  koinonia: Users,
-  texnologia: Cpu,
-  athlitismos: Trophy,
-  politismos: Palette,
-  lifestyle: Sparkles,
-  astynomika: ShieldAlert,
-  'social-media': MessageSquareHeart,
-};
 
 export function useIsActive() {
   const pathname = usePathname();
   return (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 }
 
-/** The one place the sections live: a tab bar under the header, scrollable on small screens. */
-export function SectionNav({ categories }: { categories: SiteCategory[] }) {
+/**
+ * The sections: "everything" and each category with its colour (set on the admin Categories page).
+ * In the left column of the feed on wide screens, and in the menu drawer.
+ */
+export function CategoryLinks({ categories, variant }: { categories: SiteCategory[]; variant: 'sidebar' | 'drawer' }) {
   const t = useTranslations();
-  const pathname = usePathname();
   const isActive = useIsActive();
-  const list = useRef<HTMLUListElement>(null);
-  const items = [
-    { href: '/', label: t('feed.allTopics'), Icon: LayoutGrid },
-    ...categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name, Icon: icons[c.slug] ?? Hash })),
-  ];
-
-  // On phones, bring the current section into view.
-  useEffect(() => {
-    const ul = list.current;
-    const active = ul?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!ul || !active) return;
-    ul.scrollLeft = active.offsetLeft - (ul.clientWidth - active.offsetWidth) / 2;
-  }, [pathname]);
+  const items = [{ href: '/', label: t('feed.allTopics'), color: null as string | null }, ...categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name, color: c.color }))];
+  const drawer = variant === 'drawer';
 
   return (
-    <nav aria-label={t('header.categoriesNav')} className="relative">
-      <div className="container-page py-2.5">
-        <ul
-          ref={list}
-          className="-mx-4 flex gap-1 overflow-x-auto scroll-smooth px-4 scrollbar-none sm:mx-auto sm:w-fit sm:max-w-full sm:rounded-xl sm:bg-subtle sm:p-1"
-        >
-          {items.map(({ href, label, Icon }) => {
-            const active = isActive(href);
-            return (
-              <li key={href} className="shrink-0">
-                <Link
-                  href={href}
-                  aria-current={active ? 'page' : undefined}
-                  className={clsx(
-                    'inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm whitespace-nowrap transition-all sm:px-2.5 xl:px-3.5',
-                    active
-                      ? 'bg-surface font-semibold text-ink shadow-[0_1px_2px_rgb(20_5_43/0.08),0_2px_8px_-2px_rgb(20_5_43/0.12)] ring-1 ring-line/70 dark:bg-white/10 dark:ring-white/10'
-                      : 'font-medium text-muted hover:bg-surface/60 hover:text-ink',
+    <nav aria-label={t('header.categoriesNav')}>
+      <p className={clsx('eyebrow', drawer ? 'px-4 pb-2' : 'px-3 pb-3')}>{t('header.categoriesNav')}</p>
+      <ul className="space-y-0.5">
+        {items.map(({ href, label, color }, i) => {
+          const active = isActive(href);
+          return (
+            <li key={href} className={clsx(i === 1 && 'mt-2 border-t border-line pt-2')}>
+              <Link
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={clsx(
+                  'group flex items-center gap-3 rounded-xl transition-colors',
+                  drawer ? 'px-4 py-3 text-base' : 'px-3 py-2 text-sm',
+                  active ? 'bg-brand-soft font-semibold text-brand-ink' : 'font-medium text-muted hover:bg-subtle hover:text-ink',
+                )}
+              >
+                <span className="grid size-5 shrink-0 place-items-center">
+                  {color ? (
+                    <span aria-hidden className={clsx('size-2.5 rounded-full transition-transform', active ? 'scale-110' : 'group-hover:scale-110')} style={{ backgroundColor: color }} />
+                  ) : (
+                    <LayoutGrid aria-hidden className={clsx('size-4', active ? 'text-brand-ink' : 'text-faint group-hover:text-ink')} />
                   )}
-                >
-                  <Icon aria-hidden className={clsx('size-4 transition-colors sm:hidden', active ? 'text-brand-ink' : 'text-faint')} />
-                  {label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-canvas sm:hidden" />
+                </span>
+                <span className="truncate">{label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }
