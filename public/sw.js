@@ -48,3 +48,41 @@ self.addEventListener('fetch', (event) => {
     ),
   );
 });
+
+// Push notifications (app/api/push): show the alert, and open the article when it is tapped.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: event.data ? event.data.text() : '' };
+  }
+  const title = data.title || 'Η Ροή';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || '',
+      icon: '/icons/icon-192.png',
+      image: data.image,
+      tag: data.tag,
+      data: { url: data.url || '/' },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || '/', self.location.origin);
+  // Only pages of this site.
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      // Reuse an open tab of the site if there is one; otherwise open a new one.
+      const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+      if (!open) return self.clients.openWindow(target.href);
+      return open
+        .navigate(target.href)
+        .then((w) => (w || open).focus())
+        .catch(() => self.clients.openWindow(target.href));
+    }),
+  );
+});

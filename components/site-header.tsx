@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Logo } from './logo';
 import { SectionNav } from './nav-links';
 import { ThemeToggle } from './theme-toggle';
+import { PushButton } from './push-button';
 import { MobileMenu } from './mobile-menu';
 import { LocaleSwitcher } from './locale-switcher';
 import { localeSwitchEnabled } from '@/i18n/config';
@@ -22,6 +23,7 @@ export function SiteHeader({ categories }: { categories: SiteCategory[] }) {
           <div className="mr-1 hidden sm:block">
             {localeSwitchEnabled && <LocaleSwitcher />}
           </div>
+          <PushButton />
           <ThemeToggle />
           <MobileMenu />
         </div>

@@ -50,6 +50,7 @@ services:
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${ANON_KEY}
         NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
         NEXT_PUBLIC_GTM_ID: ${GTM_ID:-}
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
     image: iroi-web:latest
     restart: unless-stopped
     depends_on:
@@ -58,6 +59,8 @@ services:
     environment:
       # Server-side requests to Supabase stay inside the Docker network.
       SUPABASE_INTERNAL_URL: http://api-gw:8000
+      # Signs push notifications (app/api/push). Secret.
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then((r) => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
       interval: 10s
