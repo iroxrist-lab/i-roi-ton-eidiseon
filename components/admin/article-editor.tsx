@@ -4,15 +4,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { clsx } from 'clsx';
-import { ArrowLeft, Check, Circle, ExternalLink, ImagePlus, Info, Loader2, Lock, MessageCircle, PenLine, Search, Trash2, Vote, X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { ArrowLeft, Bell, Check, Circle, ExternalLink, ImagePlus, Info, Loader2, Lock, MessageCircle, PenLine, Search, Trash2, Vote, X } from 'lucide-react';
+import { useFormatter, useTranslations } from 'next-intl';
 import { slugify } from '@/lib/slugify';
 import { site } from '@/lib/site';
 import { useAdmin, inputClass } from './admin-gate';
-import { BUCKET, IMAGE_TYPES, MAX_IMAGE_BYTES, loadArticles, loadCategories, refreshSite, removeImage, type AdminArticle, type Category, type Status } from './data';
+import { BUCKET, IMAGE_TYPES, MAX_IMAGE_BYTES, loadArticles, loadCategories, loadPushInfo, refreshSite, removeImage, sendPush, type AdminArticle, type Category, type PushInfo, type Status } from './data';
 import { StatusBadge } from './status-badge';
 import { FIELD_ORDER, LIMITS, tidyLine, tidyText, validate, wordCount, type Field as FieldName, type Problem, type Problems } from './validation';
 const NO_ID = '00000000-0000-0000-0000-000000000000';
+/** Push notifications need the site's keys (see README). */
+const PUSH_READY = Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
 
 type FieldProps = { label: string; hint?: string; count?: number; min?: number; max?: number; error?: string; children: React.ReactNode };
 
@@ -69,6 +71,9 @@ export function ArticleEditor({ id }: { id?: string }) {
   const [hasExtras, setHasExtras] = useState(false);
   const [hasAuthor, setHasAuthor] = useState(false);
   const [hasSeo, setHasSeo] = useState(false);
+  const [push, setPush] = useState<PushInfo | null>(null);
+  /** Admin ticked "notify readers": sent when the article is saved as published. */
+  const [notify, setNotify] = useState(false);
 
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
@@ -123,8 +128,13 @@ export function ArticleEditor({ id }: { id?: string }) {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [{ rows, hasExtras, hasAuthor, hasSeo }, cats] = await Promise.all([loadArticles(supabase, id ?? NO_ID), loadCategories(supabase)]);
+      const [{ rows, hasExtras, hasAuthor, hasSeo }, cats, pushInfo] = await Promise.all([
+        loadArticles(supabase, id ?? NO_ID),
+        loadCategories(supabase),
+        isAdmin ? loadPushInfo(supabase, id) : null,
+      ]);
       if (!alive) return;
+      setPush(pushInfo);
       setHasExtras(hasExtras);
       setHasAuthor(hasAuthor);
       setHasSeo(hasSeo);
@@ -153,7 +163,7 @@ export function ArticleEditor({ id }: { id?: string }) {
     return () => {
       alive = false;
     };
-  }, [supabase, id, displayName]);
+  }, [supabase, id, displayName, isAdmin]);
 
   // Warn before leaving with unsaved changes.
   useEffect(() => {
@@ -258,12 +268,19 @@ export function ArticleEditor({ id }: { id?: string }) {
         : await supabase.from('articles').insert({ ...record, author_id: user.id }).select('id');
       if (res.error) throw new Error(res.error.code === '23505' ? t('errors.slugTaken') : res.error.message);
       if (!res.data?.length) throw new Error(t('errors.notAllowed'));
+      const savedId = (res.data[0] as { id: string }).id;
 
       if (original?.cover_image_url && original.cover_image_url !== cover) await removeImage(supabase, original.cover_image_url);
       // Readers see it (or stop seeing it): update the site now.
       if (isAdmin && (status === 'published' || original?.status === 'published')) await refreshSite(supabase);
+      let flash = t(`notice.saved.${status}`);
+      // After the refresh, so the article is there when readers tap the notification.
+      if (isAdmin && notify && status === 'published') {
+        const sent = await sendPush(supabase, savedId);
+        flash += ` ${sent.ok ? t('push.done', { count: sent.sent }) : sent.error === 'already-sent' ? t('push.alreadySent') : t('push.failed')}`;
+      }
       setDirty(false);
-      sessionStorage.setItem('admin-flash', t(`notice.saved.${status}`));
+      sessionStorage.setItem('admin-flash', flash);
       router.push('/admin');
     } catch (e) {
       setError(e instanceof Error ? e.message : t('errors.generic'));
@@ -512,6 +529,12 @@ export function ArticleEditor({ id }: { id?: string }) {
             </ul>
           </Panel>
 
+          {isAdmin && (
+            <Panel title={t('push.title')} icon={<Bell className="size-4 text-accent" />}>
+              <PushPanel push={push} published={published} checked={notify} onChange={setNotify} disabled={!!saving} />
+            </Panel>
+          )}
+
           {hasAuthor ? (
             <Panel title={t('editor.author')} icon={<PenLine className="size-4 text-accent" />}>
               <Field label={t('editor.authorLabel')} hint={isAdmin ? t('editor.authorHint') : displayName ? t('editor.authorHintWriter') : t('editor.authorNoName')} error={msg(shown.author)}>
@@ -651,6 +674,46 @@ export function ArticleEditor({ id }: { id?: string }) {
         </aside>
       </div>
     </form>
+  );
+}
+
+/** The admin's "notify readers" choice, or when it was already sent. */
+function PushPanel({ push, published, checked, onChange, disabled }: { push: PushInfo | null; published: boolean; checked: boolean; onChange: (v: boolean) => void; disabled: boolean }) {
+  const t = useTranslations('admin.push');
+  const format = useFormatter();
+  const note = (text: string) => (
+    <p className="flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+      <Info className="mt-0.5 size-3.5 shrink-0" />
+      {text}
+    </p>
+  );
+  if (!push) return note(t('missing'));
+  if (!PUSH_READY) return note(t('noKeys'));
+  if (push.sent) {
+    const date = format.dateTime(new Date(push.sent.sent_at), { dateStyle: 'medium', timeStyle: 'short' });
+    return (
+      <p className="flex items-start gap-2 text-sm">
+        <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+        {push.sent.recipients === null ? t('sentAtNoCount', { date }) : t('sentAt', { date, count: push.sent.recipients })}
+      </p>
+    );
+  }
+  return (
+    <>
+      <label className="flex cursor-pointer items-start gap-3 text-sm font-medium">
+        <input
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.checked)}
+          className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[var(--color-accent)]"
+        />
+        {t('label')}
+      </label>
+      <p className="text-xs leading-relaxed text-faint">
+        {published ? t('hintUpdate') : t('hintNew')} {t('subscribers', { count: push.subscribers })}
+      </p>
+    </>
   );
 }
 

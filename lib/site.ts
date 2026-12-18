@@ -33,7 +33,7 @@ export const publisher = {
   registry: '',
   hosting: 'Vercel Inc.',
   /** Date the legal texts were last changed (YYYY-MM-DD). */
-  legalUpdated: '2026-12-17',
+  legalUpdated: '2026-12-18',
 };
 
 export const absoluteUrl = (path = '/') => `${site.url}${path.startsWith('/') ? path : `/${path}`}`;

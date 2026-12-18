@@ -108,3 +108,34 @@ export async function removeImage(supabase: SupabaseClient, url: string | null) 
   const path = storagePath(url);
   if (path) await supabase.storage.from(BUCKET).remove([path]);
 }
+
+/** Push notifications (supabase/push.sql): how many readers have the bell on, and what was sent for this article. */
+export type PushInfo = { subscribers: number; sent: { sent_at: string; recipients: number | null } | null };
+
+/** Null when push.sql hasn't been run (or the caller isn't an admin). */
+export async function loadPushInfo(supabase: SupabaseClient, articleId?: string): Promise<PushInfo | null> {
+  const count = await supabase.rpc('roi_push_count');
+  if (count.error) return null;
+  const sent = articleId ? (await supabase.from('push_sends').select('sent_at,recipients').eq('article_id', articleId).maybeSingle()).data : null;
+  return { subscribers: Number(count.data) || 0, sent };
+}
+
+export type PushResult = { ok: true; sent: number } | { ok: false; error: string };
+
+/** Sends the notification for a published article (app/api/push). */
+export async function sendPush(supabase: SupabaseClient, articleId: string): Promise<PushResult> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return { ok: false, error: 'unauthorized' };
+    const res = await fetch('/api/push', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ articleId }),
+    });
+    const body = (await res.json().catch(() => ({}))) as { sent?: number; error?: string };
+    return res.ok ? { ok: true, sent: body.sent ?? 0 } : { ok: false, error: body.error ?? 'failed' };
+  } catch {
+    return { ok: false, error: 'failed' };
+  }
+}

@@ -32,6 +32,8 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Public contact address, shown on the contact, masthead and legal pages. |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (Project Settings → API). |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key. Never use the service-role key in this app. |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Public key for push notifications. Make a pair with `npx web-push generate-vapid-keys`. Empty = no bell in the header. |
+| `VAPID_PRIVATE_KEY` | Private key of the same pair. Secret: set it only in `.env.local` and in Vercel, never in the code. |
 
 Set the same variables in Vercel for the Production and Preview environments.
 
@@ -70,6 +72,7 @@ For Supabase Cloud, run these scripts once, in this order, in the SQL Editor. Th
 6. `supabase/writers.sql`: the writer role, the "for approval" status, author names on articles and the Team page.
 7. `supabase/seo.sql`: per-article search description, photo alt text and photo caption.
 8. `supabase/categories.sql`: lets admins manage categories from the Categories page (name, colour, menu order, hidden).
+9. `supabase/push.sql`: push notifications (readers' subscriptions and which articles were sent).
 
 To give someone access to the admin, create the user in Supabase (Authentication → Users). The first admin needs `role = 'admin'` set on their row in `public.profiles`; after that, admins add writers and other admins from the Team page.
 
@@ -81,6 +84,8 @@ The newsroom works at `/admin`. Everyone signs in with a password and a code fro
 - **Admins** approve and publish articles, unpublish and delete them, delete any comment from the post page, and add writers and admins on the Team page.
 
 On the Categories page admins add, rename, recolour, reorder and hide the site's sections. A hidden category leaves the menu and its page, but its articles stay published. A category can be deleted only while no article uses it. Its address (`/category/<slug>`) is set when it is created and doesn't change.
+
+Readers can turn on notifications with the bell in the header. In the editor an admin ticks “Notify readers” for important news; the alert goes out when the article is published (`/api/push`, admins only), once per article. On iPhone, readers first add the site to the home screen.
 
 Pages are cached for 60 seconds. When an admin publishes, withdraws, edits or deletes a published article, or changes a category, the admin asks the site (`/api/revalidate`, admins only) to rebuild its pages at once.
 
