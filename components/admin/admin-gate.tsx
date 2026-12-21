@@ -109,6 +109,13 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
 function AdminBar({ email, role, onSignOut }: { email: string; role: Role; onSignOut: () => void }) {
   const t = useTranslations('admin');
   const pathname = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  // Phones: scroll the tab strip so the current tab is in view.
+  useEffect(() => {
+    const el = nav.current;
+    const active = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (el && active && el.scrollWidth > el.clientWidth) el.scrollLeft = active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
+  }, [pathname]);
   const tabs = [
     { href: '/admin', label: role === 'writer' ? t('nav.myPosts') : t('nav.posts'), active: pathname === '/admin' || pathname.startsWith('/admin/edit') },
     { href: '/admin/new', label: t('nav.new'), active: pathname === '/admin/new' },
@@ -121,24 +128,25 @@ function AdminBar({ email, role, onSignOut }: { email: string; role: Role; onSig
   ];
   return (
     <div className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-      <div className="container-page flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 py-3">
-        <Link href="/admin" className="flex items-center gap-2 text-sm font-bold">
+      {/* Phones: logo and buttons on top, tabs in a row of their own that scrolls sideways. */}
+      <div className="container-page flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 py-3 md:flex-nowrap">
+        <Link href="/admin" className="flex shrink-0 items-center gap-2 text-sm font-bold">
           <LogoMark className="size-7" /> {t('title')}
         </Link>
-        <nav aria-label={t('title')} className="flex gap-1">
+        <nav ref={nav} aria-label={t('title')} className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 scrollbar-none sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 md:order-none md:mx-0 md:w-auto md:px-0">
           {tabs.map((tab) => (
             <Link
               key={tab.href}
               href={tab.href}
               aria-current={tab.active ? 'page' : undefined}
-              className={clsx('inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium transition-colors', tab.active ? 'bg-ink text-canvas' : 'text-muted hover:bg-subtle hover:text-ink')}
+              className={clsx('inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors', tab.active ? 'bg-ink text-canvas' : 'text-muted hover:bg-subtle hover:text-ink')}
             >
               {tab.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1 text-sm">
-          <span className="hidden truncate text-faint sm:inline">{email}</span>
+        <div className="ml-auto flex min-w-0 items-center gap-1 text-sm">
+          <span className="hidden truncate text-faint lg:inline">{email}</span>
           <span className="mr-1 hidden rounded-full bg-subtle px-2 py-0.5 text-[0.7rem] font-bold text-muted sm:inline">{t(`roles.${role}`)}</span>
           <ThemeToggle />
           <Link href="/" target="_blank" className="icon-btn" aria-label={t('viewSite')} title={t('viewSite')}>

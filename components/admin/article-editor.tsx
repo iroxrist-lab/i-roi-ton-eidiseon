@@ -247,8 +247,8 @@ export function ArticleEditor({ id }: { id?: string }) {
         cover_image_url: cover,
         category_id: categoryId || null,
         status,
-        // Keep the original publication time when re-saving a published post.
-        published_at: status === 'published' ? original?.published_at ?? new Date().toISOString() : original?.published_at ?? null,
+        // Publishing (again) puts it at the top of the site; re-saving a published post keeps its time.
+        published_at: status !== 'published' ? original?.published_at ?? null : original?.status === 'published' ? original.published_at ?? new Date().toISOString() : new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
       if (hasExtras) {
@@ -394,8 +394,8 @@ export function ArticleEditor({ id }: { id?: string }) {
         </p>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="space-y-6">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="min-w-0 space-y-6">
           <section className="space-y-5 rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-6">
             <Field label={t('editor.title')} hint={t('editor.titleHint', { min: LIMITS.title.min, max: LIMITS.title.max })} count={tidyLine(title).length} min={LIMITS.title.min} max={LIMITS.title.max} error={msg(shown.title)}>
               <input
@@ -436,8 +436,8 @@ export function ArticleEditor({ id }: { id?: string }) {
             </Field>
 
             <div>
-              <div className="mb-1.5 flex items-center justify-between gap-3">
-                <span className="flex items-baseline gap-3 text-sm font-medium">
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <span className="flex flex-wrap items-baseline gap-x-3 text-sm font-medium">
                   {t('editor.content')}
                   <span className={clsx('text-xs tabular-nums', words > 0 && words < LIMITS.contentWords ? 'text-accent' : 'text-faint')}>
                     {t('editor.words', { count: words, min: LIMITS.contentWords })}
