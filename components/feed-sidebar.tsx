@@ -91,7 +91,9 @@ export async function FeedLayout({ posts, children }: { posts: Post[]; children:
         {/* A container, so the feed inside can go two across once this column is wide enough. */}
         <div className="@container w-full min-w-0">{children}</div>
         <aside className="hidden xl:block">
-          <div className="sticky top-24 space-y-5">
+          {/* Stays in view while scrolling only on screens tall enough to show all of it; on shorter
+              ones it scrolls with the page, so the bottom of the purple box is never cut off. */}
+          <div className="space-y-5 [@media(min-height:60rem)]:sticky [@media(min-height:60rem)]:top-24">
             {posts.length > 0 && <HotConversations posts={posts} />}
             <HowItWorks />
             <RailFooter />
