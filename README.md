@@ -73,6 +73,7 @@ For Supabase Cloud, run these scripts once, in this order, in the SQL Editor. Th
 7. `supabase/seo.sql`: per-article search description, photo alt text and photo caption.
 8. `supabase/categories.sql`: lets admins manage categories from the Categories page (name, colour, menu order, hidden).
 9. `supabase/push.sql`: push notifications (readers' subscriptions and which articles were sent).
+10. `supabase/breaking.sql`: the breaking-news banner.
 
 To give someone access to the admin, create the user in Supabase (Authentication → Users). The first admin needs `role = 'admin'` set on their row in `public.profiles`; after that, admins add writers and other admins from the Team page.
 
@@ -86,6 +87,8 @@ The newsroom works at `/admin`. Everyone signs in with a password and a code fro
 On the Categories page admins add, rename, recolour, reorder and hide the site's sections. A hidden category leaves the menu and its page, but its articles stay published. A category can be deleted only while no article uses it. Its address (`/category/<slug>`) is set when it is created and doesn't change.
 
 Readers can turn on notifications with the bell in the header. In the editor an admin ticks “Notify readers” for important news; the alert goes out when the article is published (`/api/push`, admins only), once per article. On iPhone, readers first add the site to the home screen.
+
+On the Έκτακτο page admins put a red breaking-news bar above the header of every page: a short text, an optional link to an article, and how long it stays up. Readers can close it; it comes back when it changes.
 
 Pages are cached for 60 seconds. When an admin publishes, withdraws, edits or deletes a published article, or changes a category, the admin asks the site (`/api/revalidate`, admins only) to rebuild its pages at once.
 

@@ -121,6 +121,7 @@ function AdminBar({ email, role, onSignOut }: { email: string; role: Role; onSig
     { href: '/admin/new', label: t('nav.new'), active: pathname === '/admin/new' },
     ...(role === 'admin'
       ? [
+          { href: '/admin/breaking', label: t('nav.breaking'), active: pathname === '/admin/breaking' },
           { href: '/admin/categories', label: t('nav.categories'), active: pathname === '/admin/categories' },
           { href: '/admin/team', label: t('nav.team'), active: pathname === '/admin/team' },
         ]

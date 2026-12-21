@@ -53,7 +53,7 @@ Already in place: comment rate limits, security headers, error and 404 pages, si
 ## P2: Growth
 - [x] Multiple authors with roles (writer vs admin), and an author name on each post.
 - [ ] Tags, related articles and "most read".
-- [ ] Breaking-news banner managed from the admin.
+- [x] Breaking-news banner managed from the admin (`/admin/breaking`, needs `supabase/breaking.sql`).
 - [ ] Newsletter sign-up.
 - [x] Push notifications: readers turn them on with the bell; admins tick "Notify readers" in the editor. Needs `supabase/push.sql` and the two VAPID keys in Vercel.
 - [ ] Image cropping and compression on upload.

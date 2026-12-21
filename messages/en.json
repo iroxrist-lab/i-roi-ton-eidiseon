@@ -233,7 +233,8 @@
       "new": "New post",
       "myPosts": "My articles",
       "team": "Team",
-      "categories": "Categories"
+      "categories": "Categories",
+      "breaking": "Breaking"
     },
     "login": {
       "title": "Sign in",
@@ -508,6 +509,49 @@
       "done": "Notification sent to {count, plural, one {# reader} other {# readers}}.",
       "alreadySent": "A notification was already sent for this article.",
       "failed": "The notification wasn't sent."
+    },
+    "breaking": {
+      "title": "Breaking news",
+      "subtitle": "A red bar above the menu on every page of the site, for news that can't wait.",
+      "adminsOnly": "Only admins change the breaking news.",
+      "missing": "Run supabase/breaking.sql in the database to use breaking news.",
+      "statusOn": "Showing on the site now",
+      "statusOff": "Not showing",
+      "statusOffHint": "Write the news below and press “Show on the site”.",
+      "endsAt": "Goes away automatically: {time}",
+      "noEnd": "Stays until you take it down.",
+      "turnOff": "Take down",
+      "newTitle": "New breaking news",
+      "editTitle": "Change",
+      "text": "Text",
+      "textPlaceholder": "e.g. 5.2 earthquake in Crete",
+      "link": "Link (optional)",
+      "linkNone": "No link",
+      "linkOther": "Other link",
+      "linkPlaceholder": "or type /article/… or https://…",
+      "linkHint": "Pick an article or type an address. Left empty, the bar opens nothing.",
+      "duration": "How long it stays",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "untilOff": "Until taken down",
+      "keep": "As it is ({time})",
+      "preview": "Preview",
+      "tag": "Breaking",
+      "turnOn": "Show on the site",
+      "update": "Update",
+      "notice": {
+        "on": "Breaking news is showing.",
+        "updated": "Breaking news changed.",
+        "off": "Breaking news taken down.",
+        "liveNow": "The site is updated.",
+        "live": "It shows on the site within a minute or two."
+      },
+      "errors": {
+        "textShort": "Write at least {min} characters.",
+        "textLong": "At most {max} characters.",
+        "link": "The link must start with / (a page of the site) or https://.",
+        "invalid": "The database refused it. Check the text and the link.",
+        "noPermission": "You can't change the breaking news."
+      }
     }
   },
   "legal": {
@@ -670,5 +714,10 @@
     "accept": "Accept",
     "reject": "Reject",
     "settings": "Cookie settings"
+  },
+  "breaking": {
+    "tag": "Breaking",
+    "label": "Breaking news",
+    "close": "Close"
   }
 }
