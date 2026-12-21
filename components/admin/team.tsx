@@ -113,10 +113,10 @@ export function Team() {
   );
 }
 
-function RoleSelect({ value, onChange, disabled, id }: { value: MemberRole; onChange: (r: MemberRole) => void; disabled?: boolean; id?: string }) {
+function RoleSelect({ value, onChange, disabled, id, className }: { value: MemberRole; onChange: (r: MemberRole) => void; disabled?: boolean; id?: string; className?: string }) {
   const t = useTranslations('admin');
   return (
-    <select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as MemberRole)} className={clsx(inputClass, 'h-10 w-auto pr-8')} aria-label={t('team.role')}>
+    <select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as MemberRole)} className={clsx(inputClass, 'h-10 w-auto pr-8', className)} aria-label={t('team.role')}>
       <option value="writer">{t('roles.writer')}</option>
       <option value="admin">{t('roles.admin')}</option>
     </select>
@@ -138,9 +138,10 @@ function MemberRow({ member, self, busy, lastSeen, onSave }: { member: Member; s
           {self && ` · ${t('you')}`}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
-        <RoleSelect value={r} onChange={setR} disabled={self} />
-        <button type="button" disabled={!changed || busy} onClick={() => onSave(r, name)} className="btn-primary h-10 px-4 disabled:opacity-40">
+      {/* Phones: the role on its own line, the buttons under it. */}
+      <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">
+        <RoleSelect value={r} onChange={setR} disabled={self} className="w-full sm:w-auto" />
+        <button type="button" disabled={!changed || busy} onClick={() => onSave(r, name)} className="btn-primary h-10 flex-1 px-4 disabled:opacity-40 sm:flex-none">
           {t('save')}
         </button>
         {!self && (
