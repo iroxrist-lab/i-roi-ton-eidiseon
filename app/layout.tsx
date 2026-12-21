@@ -9,6 +9,8 @@ import { SiteChrome } from '@/components/site-chrome';
 import { Analytics } from '@/components/analytics';
 import { ServiceWorkerRegister } from '@/components/service-worker-register';
 import { getCategories } from '@/lib/categories';
+import { getBreakingNews } from '@/lib/breaking';
+import { BreakingBanner } from '@/components/breaking-banner';
 import { site } from '@/lib/site';
 
 // One rounded, geometric family for text and headlines.
@@ -52,7 +54,7 @@ export const revalidate = 60;
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [locale, t, categories] = await Promise.all([getLocale(), getTranslations('common'), getCategories()]);
+  const [locale, t, categories, breaking] = await Promise.all([getLocale(), getTranslations('common'), getCategories(), getBreakingNews()]);
 
   return (
     <html lang={locale} suppressHydrationWarning className={manrope.variable}>
@@ -71,6 +73,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </a>
           <ServiceWorkerRegister />
           <SiteChrome>
+            <BreakingBanner news={breaking} />
             <SiteHeader categories={categories} />
           </SiteChrome>
           <div id="main" className="flex-1">
