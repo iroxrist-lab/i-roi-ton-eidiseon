@@ -9,7 +9,9 @@
     "skipToContent": "Skip to content",
     "backHome": "Back to home",
     "all": "All",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "header": {
     "tagline": "News worth talking about",
@@ -34,7 +36,8 @@
     "home": "Home",
     "search": "Search",
     "about": "About us",
-    "contact": "Contact"
+    "contact": "Contact",
+    "allFeed": "All news"
   },
   "categories": {
     "ellada": "Greece",
@@ -101,25 +104,28 @@
   },
   "about": {
     "metaTitle": "About us",
-    "eyebrow": "Identity",
+    "eyebrow": "Who we are",
     "title": "Η Ροή",
-    "description": "An independent digital news project.",
-    "p1": "The outlet aims to present original content with clarity, evidence and respect for the reader.",
-    "p2": "This page contains initial copy and can be adapted once the editorial identity is finalised.",
+    "description": "We are not journalists. We are people with opinions, Wi‑Fi and a lot of coffee.",
+    "p1": "Let’s get this out of the way: Η Ροή is not a newspaper, we have no press cards and we don’t pretend to be neutral. We take the stories of the day and say what we think about them, plainly, without beating around the bush and, hopefully, with a bit of humour.",
+    "p2": "If you’re looking for objectivity, we appreciate you, but you knocked on the wrong door. What you’ll find here is opinion: ours and, even more, yours. Every post ends with a question; you vote, comment and disagree. Disagreeing with us isn’t just allowed, it’s probably the most fun part.",
     "values": {
       "evidence": {
-        "title": "Evidence",
-        "text": "A clear distinction between facts, statements and analysis, with sources cited."
+        "title": "Opinion, called by its name",
+        "text": "What you read here is our take. We don’t serve it as objective truth, not even warmed up."
       },
       "clarity": {
-        "title": "Clarity",
-        "text": "Clean presentation, without noise or clickbait."
+        "title": "No clickbait",
+        "text": "Headlines say what the text says. We leave the “you won’t believe what happened” to others."
       },
       "respect": {
-        "title": "Respect",
-        "text": "Respect for the reader and for differing perspectives."
+        "title": "You get the last word",
+        "text": "Vote, comment, disagree. Respectfully, because fights are only fun on TV series."
       }
-    }
+    },
+    "valuesTitle": "What to expect (and what not to)",
+    "ctaTitle": "Disagree? Great. Tell us.",
+    "p3": "For the facts, always check other sources too. For the opinions, you know where to find us."
   },
   "contact": {
     "metaTitle": "Contact",
@@ -141,7 +147,9 @@
       }
     },
     "emailTitle": "Write to us",
-    "emailText": "We answer every message as soon as we can."
+    "emailText": "We answer every message as soon as we can.",
+    "follow": "Follow us",
+    "write": "Send us an email"
   },
   "offline": {
     "title": "No internet connection",
@@ -166,7 +174,7 @@
     "verified": "Verified account",
     "comments": "{count, plural, =0 {Be the first to comment} one {# comment} other {# comments}}",
     "takeStance": "Take a stand",
-    "readPost": "Open",
+    "readPost": "Read",
     "hot": "Hot conversations",
     "howTitle": "How it works",
     "howRead": "Read",
@@ -176,7 +184,17 @@
     "howTalk": "Talk",
     "howTalkText": "Comment, reply and lift up the best comments.",
     "rules": "Criticise ideas, not people. The newsroom joins the conversations and answers questions.",
-    "defaultQuestion": "What do you think about this story? Add your perspective."
+    "defaultQuestion": "What do you think about this story? Add your perspective.",
+    "introClose": "Hide",
+    "carousel": {
+      "label": "Top stories",
+      "slide": "{n} of {count}",
+      "prev": "Previous",
+      "next": "Next",
+      "goTo": "Story {n}",
+      "pause": "Pause",
+      "play": "Play"
+    }
   },
   "stance": {
     "title": "Where do you stand?",
@@ -719,5 +737,8 @@
     "tag": "Breaking",
     "label": "Breaking news",
     "close": "Close"
+  },
+  "time": {
+    "justNow": "just now"
   }
 }

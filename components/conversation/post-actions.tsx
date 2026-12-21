@@ -19,7 +19,7 @@ function useLiveCount() {
   return { comments: comments.length, votes: stance.agree + stance.disagree + stance.unsure };
 }
 
-/** Phones: a bar fixed to the bottom with the comment count, "Comment" and share. Hidden while the comment box is on screen. */
+/** Phones: a bar fixed to the bottom with the comment count, "Comment" and share. Hidden while the comment box or the footer is on screen. */
 export function MobileActionBar({ url, title }: { url: string; title: string }) {
   const t = useTranslations();
   const { comments } = useLiveCount();
@@ -27,10 +27,22 @@ export function MobileActionBar({ url, title }: { url: string; title: string }) 
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const target = document.querySelector('#conversation');
-    if (!target) return;
-    const io = new IntersectionObserver(([e]) => setHidden(e.isIntersecting), { rootMargin: '0px 0px -30% 0px' });
-    io.observe(target);
+    const conversation = document.querySelector('#conversation');
+    const footer = document.querySelector('body > footer, footer.site-footer');
+    const showing = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) showing.add(e.target);
+          else showing.delete(e.target);
+        }
+        setHidden(showing.size > 0);
+      },
+      { rootMargin: '0px 0px -30% 0px' },
+    );
+    if (conversation) io.observe(conversation);
+    // The footer's last links sit where the bar is: step aside as soon as it comes into view.
+    if (footer) io.observe(footer);
     return () => io.disconnect();
   }, []);
 

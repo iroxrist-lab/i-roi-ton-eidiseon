@@ -2,7 +2,7 @@ import { clsx } from 'clsx';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BadgeCheck, ChevronRight, Clock } from 'lucide-react';
+import { BadgeCheck, Clock } from 'lucide-react';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { getPost, getRelated, type Post } from '@/lib/posts';
 import { absoluteUrl, site } from '@/lib/site';
@@ -14,6 +14,7 @@ import { ReadingProgress } from '@/components/reading-progress';
 import { ShareButtons } from '@/components/share-buttons';
 import { LogoMark } from '@/components/logo';
 import { PostImage } from '@/components/post-image';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -90,7 +91,7 @@ export default async function ArticlePage({ params }: Props) {
       '@type': 'Organization',
       name: site.name,
       logo: { '@type': 'ImageObject', url: absoluteUrl('/icons/icon-512.png') },
-      sameAs: [site.tiktok.url],
+      sameAs: [site.tiktok.url, site.instagram.url],
     },
   };
 
@@ -107,20 +108,16 @@ export default async function ArticlePage({ params }: Props) {
       />
 
       <ConversationProvider slug={post.slug}>
-        <div className="container-page max-w-6xl pt-6 pb-16 sm:pt-8">
-          <nav aria-label={t('article.breadcrumb')} className="flex items-center gap-1.5 text-sm text-faint">
-            <Link href="/" className="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-ink">
-              <ArrowLeft className="size-4" /> {t('article.backToFeed')}
-            </Link>
-            {post.categoryName && post.categorySlug && (
-              <>
-                <ChevronRight className="size-3.5" />
-                <Link href={`/category/${post.categorySlug}`} className="transition-colors hover:text-ink">
-                  {post.categoryName}
-                </Link>
-              </>
-            )}
-          </nav>
+        <div className="container-page pt-6 pb-16 sm:pt-8">
+          <Breadcrumbs
+            className="-ml-2 max-w-3xl"
+            label={t('article.breadcrumb')}
+            items={[
+              { label: t('nav.allFeed'), href: '/' },
+              ...(post.categoryName && post.categorySlug ? [{ label: post.categoryName, href: `/category/${post.categorySlug}` }] : []),
+              { label: post.title },
+            ]}
+          />
 
           {/* Phones: story, poll, conversation. Desktop: story and conversation on the left, a sticky column on the right. */}
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-x-14 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-x-20">
@@ -238,8 +235,8 @@ function RelatedList({ posts }: { posts: Post[] }) {
     <ul className="mt-4 divide-y divide-line">
       {posts.map((p) => (
         <li key={p.id} className="group relative flex gap-3 py-3 first:pt-0 last:pb-0">
-          <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-subtle">
-            <PostImage src={p.image} alt="" sizes="64px" className="transition-transform duration-500 group-hover:scale-105" />
+          <div className="relative aspect-[16/9] w-24 shrink-0 self-start overflow-hidden rounded-lg bg-subtle">
+            <PostImage src={p.image} alt="" sizes="96px" className="transition-transform duration-500 group-hover:scale-105" />
           </div>
           <div className="min-w-0">
             <Link

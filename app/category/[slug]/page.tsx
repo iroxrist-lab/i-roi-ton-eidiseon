@@ -7,6 +7,7 @@ import { getCategories, getCategory } from '@/lib/categories';
 import { getPosts } from '@/lib/posts';
 import { PostCard } from '@/components/post-card';
 import { FeedLayout } from '@/components/feed-sidebar';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -33,24 +34,24 @@ export default async function CategoryPage({ params }: Props) {
   const category = await getCategory(slug);
   if (!category) notFound();
   const [t, all] = await Promise.all([getTranslations(), getPosts()]);
-  const { name } = category;
+  const { name, color } = category;
   const posts = all.filter((p) => p.categorySlug === slug);
 
   return (
     <main>
       <FeedLayout posts={all}>
-        <header className="rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8">
-          <p className="eyebrow">{t('category.eyebrow')}</p>
-          <h1 className="headline mt-2 flex items-center gap-3 text-2xl sm:text-3xl">
-            <span aria-hidden className="size-3 rounded-full" style={{ backgroundColor: category.color }} />
+        <Breadcrumbs className="-ml-2 mb-3" label={t('article.breadcrumb')} items={[{ label: t('nav.allFeed'), href: '/' }, { label: name }]} />
+        {/* One slim line: the name with its colour, and how many posts. */}
+        <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-4">
+          <h1 className="headline flex items-center gap-2.5 text-2xl sm:text-[1.75rem]">
+            <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
             {name}
           </h1>
-          <p className="mt-2 text-muted">{t('category.description', { name })}</p>
-          <p className="mt-4 text-sm font-semibold text-faint">{t('home.postsCount', { count: posts.length })}</p>
+          <p className="text-sm text-faint">{t('home.postsCount', { count: posts.length })}</p>
         </header>
 
         {posts.length > 0 ? (
-          <div className="mt-5 space-y-5">
+          <div className="mt-5 grid gap-5 @3xl:grid-cols-2">
             {posts.map((a, i) => (
               <PostCard key={a.id} post={a} priority={i === 0} />
             ))}
