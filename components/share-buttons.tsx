@@ -6,6 +6,7 @@ import { Check, Link2, Mail } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { site } from '@/lib/site';
 import { TikTokIcon } from './tiktok-icon';
+import { InstagramIcon } from './instagram-icon';
 
 export function ShareButtons({ url, title, layout = 'row', size = 'md' }: { url: string; title: string; layout?: 'row' | 'column'; size?: 'sm' | 'md' }) {
   const t = useTranslations('article');
@@ -30,6 +31,9 @@ export function ShareButtons({ url, title, layout = 'row', size = 'md' }: { url:
     <div className={clsx('flex', size === 'sm' ? 'gap-1.5' : 'gap-2', layout === 'column' && 'flex-col')} role="group" aria-label={t('share')}>
       <a href={site.tiktok.url} target="_blank" rel="noopener noreferrer" className={btn} aria-label={t('followTikTok')} title={t('followTikTok')}>
         <TikTokIcon />
+      </a>
+      <a href={site.instagram.url} target="_blank" rel="noopener noreferrer" className={btn} aria-label={t('followInstagram')} title={t('followInstagram')}>
+        <InstagramIcon />
       </a>
       <a href={`mailto:?subject=${tt}&body=${u}`} className={btn} aria-label={t('shareEmail')} title={t('shareEmail')}>
         <Mail className="size-4" />
