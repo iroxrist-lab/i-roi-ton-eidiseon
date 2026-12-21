@@ -14,27 +14,10 @@ export function SiteFooter({ categories }: { categories: SiteCategory[] }) {
   const t = useTranslations();
   return (
     <footer className="site-footer mt-24 bg-brand-strong text-white/60">
-      <div className="container-page grid gap-12 py-16 md:grid-cols-[1.6fr_1fr_1fr]">
+      <div className="container-page grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div className="max-w-sm">
           <Logo tone="inverse" />
           <p className="mt-5 text-sm leading-relaxed">{t('footer.about')}</p>
-          <ul className="mt-5 space-y-2.5 text-sm font-semibold">
-            <li>
-              <a href={site.tiktok.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-white/80 transition-colors hover:text-white">
-                <TikTokIcon /> TikTok · {site.tiktok.handle}
-              </a>
-            </li>
-            <li>
-              <a href={site.instagram.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-white/80 transition-colors hover:text-white">
-                <InstagramIcon /> Instagram · {site.instagram.handle}
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${site.contactEmail}`} className="inline-flex items-center gap-2 break-all text-white/80 transition-colors hover:text-white">
-                <Mail className="size-4" /> {site.contactEmail}
-              </a>
-            </li>
-          </ul>
         </div>
         <div>
           <h2 className="text-xs font-semibold tracking-[0.14em] text-white uppercase">{t('footer.sections')}</h2>
@@ -52,6 +35,26 @@ export function SiteFooter({ categories }: { categories: SiteCategory[] }) {
             <li><Link href="/about" className={linkClass}>{t('nav.about')}</Link></li>
             <li><Link href="/contact" className={linkClass}>{t('nav.contact')}</Link></li>
             <li><Link href="/search" className={linkClass}>{t('nav.search')}</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h2 className="text-xs font-semibold tracking-[0.14em] text-white uppercase">{t('footer.follow')}</h2>
+          <ul className="mt-5 space-y-3 text-sm">
+            <li>
+              <a href={site.instagram.url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 ${linkClass}`}>
+                <InstagramIcon /> Instagram
+              </a>
+            </li>
+            <li>
+              <a href={site.tiktok.url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 ${linkClass}`}>
+                <TikTokIcon /> TikTok
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${site.contactEmail}`} className={`inline-flex items-center gap-2 break-all ${linkClass}`}>
+                <Mail className="size-4 shrink-0" /> {site.contactEmail}
+              </a>
+            </li>
           </ul>
         </div>
       </div>
