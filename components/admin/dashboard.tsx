@@ -209,7 +209,7 @@ export function Dashboard() {
               return (
                 <li key={r.id} className={clsx('flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4', busy && 'opacity-60')}>
                   <div className="flex min-w-0 flex-1 items-center gap-4">
-                    <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-subtle text-faint">
+                    <div className="relative grid aspect-[16/9] w-24 shrink-0 place-items-center overflow-hidden rounded-lg bg-subtle text-faint">
                       {r.cover_image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element -- small admin thumbnail from any host
                         <img src={r.cover_image_url} alt="" className="size-full object-cover" />

@@ -82,13 +82,14 @@ export async function FeedLayout({ posts, children }: { posts: Post[]; children:
   const categories = await getCategories();
   return (
     <div className="container-page py-6 sm:py-8">
-      <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[12.5rem_minmax(0,1fr)] xl:max-w-7xl xl:grid-cols-[12.5rem_minmax(0,1fr)_19rem] xl:gap-10">
+      <div className="grid gap-8 lg:grid-cols-[12.5rem_minmax(0,1fr)] xl:grid-cols-[12.5rem_minmax(0,1fr)_19rem] xl:gap-10 2xl:grid-cols-[14rem_minmax(0,1fr)_22rem] 2xl:gap-12">
         <aside className="hidden lg:block">
           <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-4 scrollbar-none">
             <CategoryLinks categories={categories} variant="sidebar" />
           </div>
         </aside>
-        <div className="mx-auto w-full max-w-2xl min-w-0">{children}</div>
+        {/* A container, so the feed inside can go two across once this column is wide enough. */}
+        <div className="@container w-full min-w-0">{children}</div>
         <aside className="hidden xl:block">
           <div className="sticky top-24 space-y-5">
             {posts.length > 0 && <HotConversations posts={posts} />}

@@ -50,8 +50,9 @@ export const viewport: Viewport = {
 // setting pick up changes within a minute.
 export const revalidate = 60;
 
-// Applies the saved/system theme before paint to avoid a flash of the wrong theme.
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`;
+// Before paint: applies the saved/system theme (no flash of the wrong theme), and hides the home
+// page's intro card for readers who have seen it (components/intro-card.tsx).
+const themeScript = `(function(){try{var d=document.documentElement,t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))d.classList.add('dark');if(localStorage.getItem('intro-seen'))d.classList.add('intro-seen')}catch(e){}})()`;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [locale, t, categories, breaking] = await Promise.all([getLocale(), getTranslations('common'), getCategories(), getBreakingNews()]);

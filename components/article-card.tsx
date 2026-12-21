@@ -25,12 +25,12 @@ export function ArticleMeta({ post, className }: { post: Post; className?: strin
 export function ArticleRow({ post: a, size = 'md', className }: { post: Post; size?: 'md' | 'lg'; className?: string }) {
   const lg = size === 'lg';
   return (
-    <article className={clsx('group relative grid items-start gap-4', lg ? 'grid-cols-[1fr_7rem] sm:grid-cols-[15rem_1fr] sm:gap-6' : 'grid-cols-[1fr_6.5rem] sm:grid-cols-[10rem_1fr]', className)}>
-      <div className={clsx('relative order-last overflow-hidden rounded-xl bg-subtle sm:order-first', lg ? 'aspect-square sm:aspect-[16/10]' : 'aspect-square sm:aspect-[4/3]')}>
+    <article className={clsx('group relative grid items-start gap-4', lg ? 'grid-cols-[1fr_8rem] sm:grid-cols-[15rem_1fr] sm:gap-6' : 'grid-cols-[1fr_7rem] sm:grid-cols-[10rem_1fr]', className)}>
+      <div className="relative order-last aspect-[16/9] overflow-hidden rounded-xl bg-subtle sm:order-first">
         <PostImage
           src={a.image}
           alt={a.imageAlt}
-          sizes={lg ? '(min-width: 640px) 240px, 112px' : '(min-width: 640px) 160px, 104px'}
+          sizes={lg ? '(min-width: 640px) 240px, 128px' : '(min-width: 640px) 160px, 112px'}
           className="transition-transform duration-500 ease-out group-hover:scale-105"
         />
       </div>

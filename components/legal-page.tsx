@@ -20,8 +20,8 @@ export async function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
       <PageHeader eyebrow={t(`${page}.eyebrow`)} title={t(`${page}.title`)} description={t(`${page}.description`)}>
         <p className="mt-4 text-sm text-faint">{t('updated', { date: format.dateTime(new Date(publisher.legalUpdated), { dateStyle: 'long' }) })}</p>
       </PageHeader>
-      <div className="container-page max-w-3xl pt-12">
-        <div className="prose max-w-none text-ink prose-headings:font-serif prose-headings:text-ink prose-p:leading-relaxed prose-p:text-ink/85">
+      <div className="container-page pt-12">
+        <div className="prose max-w-[75ch] text-ink prose-headings:font-serif prose-headings:text-ink prose-p:leading-relaxed prose-p:text-ink/85">
           {sections.map((s) => (
             <section key={s.title}>
               <h2>{s.title}</h2>

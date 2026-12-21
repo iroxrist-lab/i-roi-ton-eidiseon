@@ -1,16 +1,27 @@
-export function PageHeader({ eyebrow, title, description, children }: { eyebrow: string; title: string; description?: string; children?: React.ReactNode }) {
+export function PageHeader({
+  eyebrow,
+  title,
+  description,
+  breadcrumbs,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  /** Shown above the title (a <Breadcrumbs />). */
+  breadcrumbs?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
   return (
-    <header className="relative isolate overflow-hidden border-b border-line bg-surface">
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 opacity-60 [background-image:radial-gradient(circle_at_1px_1px,var(--color-line)_1px,transparent_0)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
-      />
-      <div aria-hidden className="absolute -top-32 -right-20 -z-10 size-80 rounded-full bg-accent/10 blur-3xl" />
-      <div className="container-page py-14 sm:py-20">
-        <p className="eyebrow">{eyebrow}</p>
-        <h1 className="headline mt-3 text-3xl sm:text-4xl">{title}</h1>
-        {description && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{description}</p>}
-        {children}
+    <header className="border-b border-line bg-surface">
+      <div className="container-page pt-5 pb-10 sm:pb-12">
+        {breadcrumbs && <div className="-ml-2">{breadcrumbs}</div>}
+        <div className="mt-6 sm:mt-8">
+          <p className="eyebrow">{eyebrow}</p>
+          <h1 className="headline mt-2 text-3xl sm:text-4xl">{title}</h1>
+          {description && <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted">{description}</p>}
+          {children}
+        </div>
       </div>
     </header>
   );

@@ -5,10 +5,11 @@ export const site = {
   /** Public URL of the deployed site. Set NEXT_PUBLIC_SITE_URL in production. */
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
   brandColor: '#2e0a63',
-  /** The site's only social account. */
+  /** The site's social accounts. */
   tiktok: { handle: '@iroi.media', url: 'https://www.tiktok.com/@iroi.media' },
-  /** Public contact address. Set NEXT_PUBLIC_CONTACT_EMAIL in production. */
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '',
+  instagram: { handle: '@iroi.media', url: 'https://www.instagram.com/iroi.media/' },
+  /** Public contact address; NEXT_PUBLIC_CONTACT_EMAIL overrides it. */
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'roieidiseon@gmail.com',
   /**
    * Google Tag Manager container. On by default only for Vercel's production deploy, so staging,
    * previews and local runs don't count as visits. NEXT_PUBLIC_GTM_ID overrides it (empty = off).
