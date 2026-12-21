@@ -101,7 +101,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   return (
     <SessionContext.Provider value={{ supabase, user: state.user, role: state.role, displayName: state.displayName }}>
       <AdminBar email={state.user.email ?? ''} role={state.role} onSignOut={signOut} />
-      <div className="container-page max-w-5xl py-8 sm:py-10">{children}</div>
+      <div className="container-page py-8 sm:py-10">{children}</div>
     </SessionContext.Provider>
   );
 }
@@ -129,12 +129,12 @@ function AdminBar({ email, role, onSignOut }: { email: string; role: Role; onSig
   ];
   return (
     <div className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-      {/* Phones: logo and buttons on top, tabs in a row of their own that scrolls sideways. */}
-      <div className="container-page flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 py-3 md:flex-nowrap">
+      {/* Logo and buttons on top; the tabs in a row of their own under it (it scrolls sideways on phones). */}
+      <div className="container-page flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 pb-2">
         <Link href="/admin" className="flex shrink-0 items-center gap-2 text-sm font-bold">
           <LogoMark className="size-7" /> {t('title')}
         </Link>
-        <nav ref={nav} aria-label={t('title')} className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 scrollbar-none sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 md:order-none md:mx-0 md:w-auto md:px-0">
+        <nav ref={nav} aria-label={t('title')} className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 scrollbar-none sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 lg:-mx-8 lg:w-[calc(100%+4rem)] lg:px-8">
           {tabs.map((tab) => (
             <Link
               key={tab.href}

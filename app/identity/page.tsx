@@ -28,8 +28,8 @@ export default function Identity() {
   return (
     <main>
       <PageHeader eyebrow={t('identity.eyebrow')} title={t('identity.title')} description={t('identity.description')} />
-      <div className="container-page max-w-3xl pt-12">
-        <dl className="divide-y divide-line rounded-2xl border border-line bg-surface">
+      <div className="container-page pt-12">
+        <dl className="max-w-4xl divide-y divide-line rounded-2xl border border-line bg-surface">
           {rows.map(([key, value]) => (
             <div key={key} className="grid gap-1 px-5 py-4 sm:grid-cols-[14rem_1fr] sm:gap-4">
               <dt className="text-sm font-semibold text-muted">{t(`identity.fields.${key}`)}</dt>
