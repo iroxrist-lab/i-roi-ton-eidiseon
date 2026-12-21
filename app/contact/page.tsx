@@ -43,7 +43,7 @@ export default function Contact() {
                 <a href={`mailto:${email}`} className="headline text-2xl break-all transition-colors hover:text-accent">
                   {email}
                 </a>
-                <CopyText text={email} className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink" />
+                <CopyText text={email} />
               </div>
               <p className="mt-2 text-sm text-faint">{t('contact.emailText')}</p>
             </section>

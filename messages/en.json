@@ -63,7 +63,8 @@
     "legal": "Legal",
     "privacy": "Privacy policy",
     "terms": "Terms of use",
-    "identity": "Masthead"
+    "identity": "Masthead",
+    "follow": "Follow us"
   },
   "home": {
     "postsCount": "{count, plural, =0 {No posts} one {# post} other {# posts}}",
