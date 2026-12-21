@@ -87,7 +87,8 @@ export function Dashboard() {
     setBusyId(row.id);
     const { data, error } = await supabase
       .from('articles')
-      .update({ status, published_at: status === 'published' ? row.published_at ?? new Date().toISOString() : row.published_at })
+      // Publishing (again) puts it at the top of the site with the current time.
+      .update({ status, published_at: status === 'published' ? new Date().toISOString() : row.published_at })
       .eq('id', row.id)
       .select('id');
     if (error || !data?.length) setNotice({ tone: 'error', text: error?.message ?? t('errors.notAllowed') });
@@ -158,14 +159,14 @@ export function Dashboard() {
       )}
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div role="group" aria-label={t('filter.label')} className="inline-flex rounded-full border border-line bg-surface p-1">
+        <div role="group" aria-label={t('filter.label')} className="inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-surface p-1 scrollbar-none">
           {tabs.map((tab) => (
             <button
               key={tab.key}
               type="button"
               aria-pressed={filter === tab.key}
               onClick={() => setFilter(tab.key)}
-              className={clsx('h-8 cursor-pointer rounded-full px-3.5 text-sm font-medium transition-colors', filter === tab.key ? 'bg-ink text-canvas' : 'text-muted hover:text-ink')}
+              className={clsx('h-8 shrink-0 cursor-pointer rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors', filter === tab.key ? 'bg-ink text-canvas' : 'text-muted hover:text-ink')}
             >
               {tab.label} <span className="tabular-nums opacity-60">{counts[tab.key]}</span>
             </button>
