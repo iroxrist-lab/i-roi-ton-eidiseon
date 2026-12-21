@@ -1,6 +1,6 @@
 -- Database schema for Η Ροή: categories, articles, admin profiles and the article-images bucket.
 -- Matches the live Supabase project. Safe to run more than once.
--- Run order: schema.sql, admin-upgrade.sql, comments.sql, new-categories.sql, admin-mfa.sql, writers.sql, seo.sql, categories.sql, push.sql
+-- Run order: schema.sql, admin-upgrade.sql, comments.sql, new-categories.sql, admin-mfa.sql, writers.sql, seo.sql, categories.sql, push.sql, breaking.sql
 -- (docker/scripts/migrate.sh runs them in this order on every `docker compose up`).
 
 create extension if not exists pgcrypto with schema extensions;
