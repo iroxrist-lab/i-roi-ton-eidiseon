@@ -108,7 +108,7 @@ export default async function ArticlePage({ params }: Props) {
       />
 
       <ConversationProvider slug={post.slug}>
-        <div className="container-page pt-6 pb-16 sm:pt-8">
+        <div className="container-page pt-4 pb-16 sm:pt-8">
           <Breadcrumbs
             className="-ml-2 max-w-3xl"
             label={t('article.breadcrumb')}
@@ -120,7 +120,7 @@ export default async function ArticlePage({ params }: Props) {
           />
 
           {/* Phones: story, poll, conversation. Desktop: story and conversation on the left, a sticky column on the right. */}
-          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-x-14 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-x-20">
+          <div className="mt-5 grid gap-10 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-x-14 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-x-20">
             <article className="min-w-0 lg:col-start-1 lg:row-start-1">
               <header>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold">
@@ -137,10 +137,10 @@ export default async function ArticlePage({ params }: Props) {
                     })}
                   </span>
                 </div>
-                <h1 className="headline mt-5 text-[1.7rem] leading-[1.2] sm:text-[2.1rem] sm:leading-[1.18] xl:text-[2.4rem]">{post.title}</h1>
+                <h1 className="headline mt-4 text-[1.55rem] leading-[1.22] sm:mt-5 sm:text-[2.1rem] sm:leading-[1.18] xl:text-[2.4rem]">{post.title}</h1>
                 {post.summary && <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg sm:leading-relaxed">{post.summary}</p>}
 
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-line py-4 sm:mt-8">
                   <div className="flex min-w-0 items-center gap-3">
                     <LogoMark className="size-10 shrink-0" />
                     <div className="min-w-0 text-sm leading-tight">
@@ -171,15 +171,15 @@ export default async function ArticlePage({ params }: Props) {
               </header>
 
               {post.image && (
-                <figure className="mt-8">
-                  <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-subtle">
+                <figure className="-mx-4 mt-6 sm:mx-0 sm:mt-8">
+                  <div className="relative aspect-[16/9] overflow-hidden bg-subtle sm:rounded-2xl">
                     <PostImage src={post.image} alt={post.imageAlt} priority sizes="(min-width: 1280px) 800px, (min-width: 1024px) 66vw, 100vw" />
                   </div>
-                  {post.imageCaption && <figcaption className="mt-3 text-xs leading-relaxed text-faint">{post.imageCaption}</figcaption>}
+                  {post.imageCaption && <figcaption className="mt-3 px-4 text-xs sm:px-0 leading-relaxed text-faint">{post.imageCaption}</figcaption>}
                 </figure>
               )}
 
-              <div className="prose mt-8 max-w-[68ch] font-serif text-ink sm:prose-lg prose-headings:font-serif prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:leading-[1.75] prose-p:text-ink/90 prose-a:text-accent">
+              <div className="prose mt-6 max-w-[68ch] sm:mt-8 font-serif text-ink sm:prose-lg prose-headings:font-serif prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-ink prose-p:leading-[1.75] prose-p:text-ink/90 prose-a:text-accent">
                 {paragraphs.map((p, i) => (
                   <p key={i} className="whitespace-pre-line">
                     {p}

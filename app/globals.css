@@ -57,6 +57,8 @@
 
   html {
     @apply bg-canvas text-ink antialiased;
+    /* Nothing wider than the screen can make a phone scroll or zoom sideways. */
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
     scroll-padding-top: 5rem;
   }
@@ -108,7 +110,7 @@
 }
 
 @utility icon-btn {
-  @apply inline-grid size-10 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:bg-subtle hover:text-ink;
+  @apply inline-grid size-9 cursor-pointer sm:size-10 place-items-center rounded-full text-muted transition-colors hover:bg-subtle hover:text-ink;
 }
 
 @utility btn {

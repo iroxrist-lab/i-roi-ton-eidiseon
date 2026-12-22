@@ -11,9 +11,9 @@ export function LogoMark({ className }: { className?: string }) {
 export function Logo({ className, tone = 'default' }: { className?: string; tone?: 'default' | 'inverse' }) {
   const t = useTranslations('common');
   return (
-    <Link href="/" className={clsx('group inline-flex shrink-0 items-center gap-2.5', className)} aria-label={t('homeAria')}>
-      <LogoMark className="size-11 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
-      <span lang="el" className={clsx('font-serif text-[1.45rem] leading-none font-bold tracking-tight', tone === 'inverse' ? 'text-white' : 'text-ink')}>
+    <Link href="/" className={clsx('group inline-flex shrink-0 items-center gap-2 sm:gap-2.5', className)} aria-label={t('homeAria')}>
+      <LogoMark className="size-9 sm:size-11 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+      <span lang="el" className={clsx('font-serif text-[1.25rem] leading-none sm:text-[1.45rem] font-bold tracking-tight', tone === 'inverse' ? 'text-white' : 'text-ink')}>
         {site.name}
       </span>
     </Link>
