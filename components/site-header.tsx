@@ -13,9 +13,9 @@ export function SiteHeader({ categories }: { categories: SiteCategory[] }) {
   const t = useTranslations('header');
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-xl backdrop-saturate-150">
-      <div className="container-page flex h-16 items-center justify-between gap-6">
+      <div className="container-page flex h-14 items-center justify-between gap-3 sm:h-16 sm:gap-6">
         <Logo />
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5 sm:gap-1">
           <Link href="/search" className="icon-btn" aria-label={t('searchAria')} title={t('searchAria')}>
             <Search className="size-5" />
           </Link>

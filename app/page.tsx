@@ -32,7 +32,7 @@ export default async function Home() {
         )}
 
         <IntroCard>
-          <section className={`relative isolate overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8 ${carousel.length > 0 ? 'mt-5' : ''}`}>
+          <section className={`relative isolate overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-card sm:rounded-3xl sm:p-8 ${carousel.length > 0 ? 'mt-4 sm:mt-5' : ''}`}>
             <div aria-hidden className="absolute -top-24 -right-16 -z-10 size-64 rounded-full bg-[#9820fc]/15 blur-3xl" />
             <p className="eyebrow">{t('feed.heroEyebrow')}</p>
             <h2 className="headline mt-2 text-2xl leading-tight sm:text-[1.85rem]">{t('feed.heroTitle')}</h2>
@@ -42,14 +42,14 @@ export default async function Home() {
 
         <h2 className="sr-only">{t('feed.latest')}</h2>
         {posts.length === 0 && <p className="mt-5 rounded-3xl border border-dashed border-line p-8 text-center text-muted">{t('home.empty')}</p>}
-        <div className="mt-5 grid gap-5 @3xl:grid-cols-2">
+        <div className="mt-4 grid gap-4 sm:mt-5 sm:gap-5 @3xl:grid-cols-2">
           {feed.map((p, i) => (
             <PostCard key={p.id} post={p} priority={i === 0 && carousel.length === 0} />
           ))}
         </div>
 
         {/* On screens without the right column, show it after the feed. */}
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:hidden">
+        <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 xl:hidden">
           {posts.length > 0 && <HotConversations posts={posts} />}
           <HowItWorks />
         </div>

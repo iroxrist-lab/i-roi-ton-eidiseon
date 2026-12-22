@@ -81,7 +81,7 @@ function RailFooter() {
 export async function FeedLayout({ posts, children }: { posts: Post[]; children: React.ReactNode }) {
   const categories = await getCategories();
   return (
-    <div className="container-page py-6 sm:py-8">
+    <div className="container-page py-4 sm:py-8">
       <div className="grid gap-8 lg:grid-cols-[12.5rem_minmax(0,1fr)] xl:grid-cols-[12.5rem_minmax(0,1fr)_19rem] xl:gap-10 2xl:grid-cols-[14rem_minmax(0,1fr)_22rem] 2xl:gap-12">
         <aside className="hidden lg:block">
           <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-4 scrollbar-none">
@@ -89,7 +89,13 @@ export async function FeedLayout({ posts, children }: { posts: Post[]; children:
           </div>
         </aside>
         {/* A container, so the feed inside can go two across once this column is wide enough. */}
-        <div className="@container w-full min-w-0">{children}</div>
+        <div className="@container w-full min-w-0">
+          {/* Phones and tablets: the categories as a row to swipe (the left column on laptops). */}
+          <div className="-mx-4 mb-4 sm:-mx-6 sm:mb-6 lg:hidden">
+            <CategoryLinks categories={categories} variant="chips" />
+          </div>
+          {children}
+        </div>
         <aside className="hidden xl:block">
           {/* Stays in view while scrolling only on screens tall enough to show all of it; on shorter
               ones it scrolls with the page, so the bottom of the purple box is never cut off. */}

@@ -13,8 +13,8 @@ const linkClass = 'text-white/60 transition-colors hover:text-white';
 export function SiteFooter({ categories }: { categories: SiteCategory[] }) {
   const t = useTranslations();
   return (
-    <footer className="site-footer mt-24 bg-brand-strong text-white/60">
-      <div className="container-page grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+    <footer className="site-footer mt-16 bg-brand-strong sm:mt-24 text-white/60">
+      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 sm:gap-12 sm:py-16 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div className="max-w-sm">
           <Logo tone="inverse" />
           <p className="mt-5 text-sm leading-relaxed">{t('footer.about')}</p>
