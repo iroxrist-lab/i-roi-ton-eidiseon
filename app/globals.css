@@ -63,6 +63,11 @@
     scroll-padding-top: 5rem;
   }
 
+  /* Phones (Safari) also need it on the body. */
+  body {
+    overflow-x: clip;
+  }
+
   body {
     @apply min-h-dvh bg-canvas font-sans text-ink;
     

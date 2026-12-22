@@ -82,7 +82,7 @@ export async function FeedLayout({ posts, children }: { posts: Post[]; children:
   const categories = await getCategories();
   return (
     <div className="container-page py-4 sm:py-8">
-      <div className="grid gap-8 lg:grid-cols-[12.5rem_minmax(0,1fr)] xl:grid-cols-[12.5rem_minmax(0,1fr)_19rem] xl:gap-10 2xl:grid-cols-[14rem_minmax(0,1fr)_22rem] 2xl:gap-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[12.5rem_minmax(0,1fr)] xl:grid-cols-[12.5rem_minmax(0,1fr)_19rem] xl:gap-10 2xl:grid-cols-[14rem_minmax(0,1fr)_22rem] 2xl:gap-12">
         <aside className="hidden lg:block">
           <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-4 scrollbar-none">
             <CategoryLinks categories={categories} variant="sidebar" />

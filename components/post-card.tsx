@@ -36,7 +36,7 @@ export function PostCard({ post: a, priority, className }: { post: Post; priorit
           (a.categorySlug ? (
             <Link
               href={`/category/${a.categorySlug}`}
-              className="relative z-10 inline-flex max-w-[45%] shrink-0 items-center gap-1.5 truncate rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted transition-colors hover:border-ink hover:text-ink"
+              className="relative z-10 inline-flex max-w-[45%] min-w-0 shrink-0 items-center gap-1.5 truncate rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted transition-colors hover:border-ink hover:text-ink"
             >
               <span aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: a.color }} />
               {a.categoryName}
@@ -64,14 +64,16 @@ export function PostCard({ post: a, priority, className }: { post: Post; priorit
         </div>
       )}
 
-      <footer className="mt-3 flex items-center gap-1 border-t sm:mt-4 border-line pt-3 text-sm font-semibold text-muted">
-        <Link href={`${href}#conversation`} className="relative z-10 inline-flex h-9 items-center gap-2 rounded-full px-2.5 whitespace-nowrap sm:px-3 transition-colors hover:bg-subtle hover:text-ink">
-          <MessageCircle className="size-4" />
-          <CommentCount slug={a.slug} count={a.commentCount} />
+      <footer className="mt-3 flex min-w-0 items-center gap-1 border-t sm:mt-4 border-line pt-3 text-sm font-semibold text-muted">
+        <Link href={`${href}#conversation`} className="relative z-10 inline-flex h-9 min-w-0 items-center gap-2 rounded-full px-2.5 sm:px-3 transition-colors hover:bg-subtle hover:text-ink">
+          <MessageCircle className="size-4 shrink-0" />
+          <span className="truncate">
+            <CommentCount slug={a.slug} count={a.commentCount} />
+          </span>
         </Link>
         {a.statement && (
-          <Link href={`${href}#stance`} className="relative z-10 inline-flex h-9 items-center gap-2 rounded-full px-2.5 whitespace-nowrap transition-colors hover:bg-subtle hover:text-ink sm:px-3">
-            <Vote className="size-4" /> <span className="@max-[22rem]:sr-only">{t('feed.takeStance')}</span>
+          <Link href={`${href}#stance`} className="relative z-10 inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-2.5 whitespace-nowrap transition-colors hover:bg-subtle hover:text-ink sm:px-3">
+            <Vote className="size-4" /> <span className="@max-md:sr-only">{t('feed.takeStance')}</span>
           </Link>
         )}
         {/* A clear "read" button; the card around it opens the article too. */}
