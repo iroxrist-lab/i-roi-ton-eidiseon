@@ -51,7 +51,7 @@ export default async function CategoryPage({ params }: Props) {
         </header>
 
         {posts.length > 0 ? (
-          <div className="mt-4 grid gap-4 sm:mt-5 sm:gap-5 @3xl:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-5 @3xl:grid-cols-2">
             {posts.map((a, i) => (
               <PostCard key={a.id} post={a} priority={i === 0} />
             ))}

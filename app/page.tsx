@@ -42,14 +42,14 @@ export default async function Home() {
 
         <h2 className="sr-only">{t('feed.latest')}</h2>
         {posts.length === 0 && <p className="mt-5 rounded-3xl border border-dashed border-line p-8 text-center text-muted">{t('home.empty')}</p>}
-        <div className="mt-4 grid gap-4 sm:mt-5 sm:gap-5 @3xl:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-5 @3xl:grid-cols-2">
           {feed.map((p, i) => (
             <PostCard key={p.id} post={p} priority={i === 0 && carousel.length === 0} />
           ))}
         </div>
 
         {/* On screens without the right column, show it after the feed. */}
-        <div className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 xl:hidden">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 xl:hidden">
           {posts.length > 0 && <HotConversations posts={posts} />}
           <HowItWorks />
         </div>
