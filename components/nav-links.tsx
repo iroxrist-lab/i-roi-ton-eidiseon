@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { clsx } from 'clsx';
@@ -14,13 +15,15 @@ export function useIsActive() {
 
 /**
  * The sections: "everything" and each category with its colour (set on the admin Categories page).
- * In the left column of the feed on wide screens, and in the menu drawer.
+ * In the left column of the feed on wide screens, in the menu drawer, and as a row to swipe above
+ * the feed on phones.
  */
-export function CategoryLinks({ categories, variant }: { categories: SiteCategory[]; variant: 'sidebar' | 'drawer' }) {
+export function CategoryLinks({ categories, variant }: { categories: SiteCategory[]; variant: 'sidebar' | 'drawer' | 'chips' }) {
   const t = useTranslations();
   const isActive = useIsActive();
   const items = [{ href: '/', label: t('feed.allTopics'), color: null as string | null }, ...categories.map((c) => ({ href: `/category/${c.slug}`, label: c.name, color: c.color }))];
   const drawer = variant === 'drawer';
+  if (variant === 'chips') return <CategoryChips items={items} label={t('header.categoriesNav')} isActive={isActive} />;
 
   return (
     <nav aria-label={t('header.categoriesNav')}>
@@ -47,6 +50,45 @@ export function CategoryLinks({ categories, variant }: { categories: SiteCategor
                   )}
                 </span>
                 <span className="truncate">{label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+type Item = { href: string; label: string; color: string | null };
+
+/** A row of pills that scrolls sideways; the current section is brought into view. */
+function CategoryChips({ items, label, isActive }: { items: Item[]; label: string; isActive: (href: string) => boolean }) {
+  const row = useRef<HTMLUListElement>(null);
+  const activeHref = items.find((i) => isActive(i.href))?.href;
+
+  useEffect(() => {
+    const el = row.current;
+    const active = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (el && active) el.scrollLeft = active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
+  }, [activeHref]);
+
+  return (
+    <nav aria-label={label}>
+      <ul ref={row} className="flex gap-2 overflow-x-auto px-4 py-0.5 scrollbar-none sm:px-6">
+        {items.map(({ href, label, color }) => {
+          const active = isActive(href);
+          return (
+            <li key={href} className="shrink-0">
+              <Link
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={clsx(
+                  'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors',
+                  active ? 'border-brand bg-brand text-white dark:border-brand-ink dark:bg-brand-soft dark:text-brand-ink' : 'border-line bg-surface text-muted hover:border-ink hover:text-ink',
+                )}
+              >
+                {color ? <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: color }} /> : <LayoutGrid aria-hidden className="size-3.5" />}
+                {label}
               </Link>
             </li>
           );

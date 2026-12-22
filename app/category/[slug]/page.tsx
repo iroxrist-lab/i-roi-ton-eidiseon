@@ -40,7 +40,7 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <main>
       <FeedLayout posts={all}>
-        <Breadcrumbs className="-ml-2 mb-3" label={t('article.breadcrumb')} items={[{ label: t('nav.allFeed'), href: '/' }, { label: name }]} />
+        <Breadcrumbs className="-ml-2 mb-3 max-lg:hidden" label={t('article.breadcrumb')} items={[{ label: t('nav.allFeed'), href: '/' }, { label: name }]} />
         {/* One slim line: the name with its colour, and how many posts. */}
         <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-4">
           <h1 className="headline flex items-center gap-2.5 text-2xl sm:text-[1.75rem]">
@@ -51,7 +51,7 @@ export default async function CategoryPage({ params }: Props) {
         </header>
 
         {posts.length > 0 ? (
-          <div className="mt-5 grid gap-5 @3xl:grid-cols-2">
+          <div className="mt-4 grid gap-4 sm:mt-5 sm:gap-5 @3xl:grid-cols-2">
             {posts.map((a, i) => (
               <PostCard key={a.id} post={a} priority={i === 0} />
             ))}

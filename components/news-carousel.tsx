@@ -65,7 +65,7 @@ export function NewsCarousel({ slides }: { slides: Slide[] }) {
     <section
       aria-roledescription="carousel"
       aria-label={t('label')}
-      className="group/carousel relative overflow-hidden rounded-3xl border border-line bg-surface shadow-card"
+      className="group/carousel relative overflow-hidden rounded-2xl border sm:rounded-3xl border-line bg-surface shadow-card"
       onMouseEnter={() => setHolding(true)}
       onMouseLeave={() => setHolding(false)}
       onFocusCapture={() => setHolding(true)}
@@ -80,7 +80,7 @@ export function NewsCarousel({ slides }: { slides: Slide[] }) {
               <div className="relative aspect-[16/9] overflow-hidden bg-subtle">
                 <PostImage src={s.image} alt={s.imageAlt} priority={i === 0} sizes="(min-width: 1024px) 65vw, 100vw" className="transition-transform duration-700 ease-out group-hover:scale-[1.02]" />
               </div>
-              <div className="px-5 pt-4 pb-14 sm:px-6">
+              <div className="px-4 pt-3 pb-12 sm:px-6 sm:pt-4 sm:pb-14">
                 <p className="flex items-center gap-2 text-xs font-semibold text-faint">
                   {s.categoryName && (
                     <>
@@ -91,7 +91,7 @@ export function NewsCarousel({ slides }: { slides: Slide[] }) {
                   )}
                   <TimeAgo date={s.date} />
                 </p>
-                <h2 className="headline mt-2 text-lg leading-snug transition-colors group-hover:text-accent sm:text-xl">{s.title}</h2>
+                <h2 className="headline mt-1.5 text-[1.08rem] leading-snug sm:mt-2 sm:text-lg transition-colors group-hover:text-accent sm:text-xl">{s.title}</h2>
               </div>
             </Link>
           </article>
@@ -119,7 +119,7 @@ export function NewsCarousel({ slides }: { slides: Slide[] }) {
           </div>
 
           {/* Dots and pause, under the title. */}
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-5 pb-4 sm:px-6">
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-4 pb-3 sm:px-6 sm:pb-4">
             <div className="flex items-center gap-1.5">
               {slides.map((s, i) => (
                 <button
