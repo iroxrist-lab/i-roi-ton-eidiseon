@@ -17,7 +17,17 @@ export type CommentView = {
   mine: boolean;
 };
 
-/** Posts ordered by how lively their conversation is (newest first when there's no activity yet). */
-export function hottest<P extends Pick<Post, 'date' | 'commentCount'>>(posts: P[], count = 4) {
-  return [...posts].sort((a, b) => b.commentCount - a.commentCount || b.date.localeCompare(a.date)).slice(0, count);
+/** Only stories from the last few days count as "hot", so old ones don't stay on top forever. */
+const HOT_DAYS = 3;
+
+/**
+ * The liveliest recent conversations: stories from the last HOT_DAYS days, most comments first
+ * (newest first on a tie). If there are too few, the newest older stories fill the list.
+ */
+export function hottest<P extends Pick<Post, 'date' | 'commentCount'>>(posts: P[], count = 4, now = Date.now()) {
+  const since = now - HOT_DAYS * 24 * 60 * 60 * 1000;
+  const newest = (a: P, b: P) => b.date.localeCompare(a.date);
+  const recent = posts.filter((p) => Date.parse(p.date) >= since).sort((a, b) => b.commentCount - a.commentCount || newest(a, b));
+  const older = posts.filter((p) => Date.parse(p.date) < since).sort(newest);
+  return [...recent, ...older].slice(0, count);
 }

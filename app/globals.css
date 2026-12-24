@@ -134,3 +134,39 @@
 .intro-seen .intro-card {
   display: none;
 }
+
+/* The Santa hat on the logo, only Dec 1 – Jan 6 (the "xmas" class is set in app/layout.tsx). */
+.santa-hat {
+  display: none;
+}
+.xmas .santa-hat {
+  display: block;
+}
+
+/* A few seconds of snow on the first page of a visit, same season (components/snowfall.tsx). */
+.snowflake {
+  position: absolute;
+  top: -24px;
+  color: #fff;
+  filter: drop-shadow(0 0 1.5px rgb(76 50 120 / 0.55));
+  opacity: 0;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--flake-opacity, 0.9);
+  }
+  80% {
+    opacity: var(--flake-opacity, 0.9);
+  }
+  100% {
+    transform: translate3d(var(--drift, 0), 100vh, 0) rotate(var(--spin, 180deg));
+    opacity: 0;
+  }
+}

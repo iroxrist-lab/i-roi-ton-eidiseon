@@ -11,6 +11,7 @@ import { ServiceWorkerRegister } from '@/components/service-worker-register';
 import { getCategories } from '@/lib/categories';
 import { getBreakingNews } from '@/lib/breaking';
 import { BreakingBanner } from '@/components/breaking-banner';
+import { Snowfall } from '@/components/snowfall';
 import { site } from '@/lib/site';
 
 // One rounded, geometric family for text and headlines.
@@ -51,8 +52,9 @@ export const viewport: Viewport = {
 export const revalidate = 60;
 
 // Before paint: applies the saved/system theme (no flash of the wrong theme), and hides the home
-// page's intro card for readers who have seen it (components/intro-card.tsx).
-const themeScript = `(function(){try{var d=document.documentElement,t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))d.classList.add('dark');if(localStorage.getItem('intro-seen'))d.classList.add('intro-seen')}catch(e){}})()`;
+// page's intro card for readers who have seen it (components/intro-card.tsx), and puts the Santa hat
+// on the logo from Dec 1 to Jan 6 by the reader's date (components/santa-hat.tsx).
+const themeScript = `(function(){try{var d=document.documentElement,t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))d.classList.add('dark');if(localStorage.getItem('intro-seen'))d.classList.add('intro-seen')}catch(e){}try{var n=new Date(),m=n.getMonth();if(m===11||(m===0&&n.getDate()<=6))document.documentElement.classList.add('xmas')}catch(e){}})()`;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [locale, t, categories, breaking] = await Promise.all([getLocale(), getTranslations('common'), getCategories(), getBreakingNews()]);
@@ -84,6 +86,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <SiteFooter categories={categories} />
           </SiteChrome>
           <Analytics />
+          <Snowfall />
         </NextIntlClientProvider>
       </body>
     </html>
